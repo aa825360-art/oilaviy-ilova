@@ -47,8 +47,7 @@
     .hero-foot { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.15); display: flex; justify-content: space-between; font-size: 12px; }
     .seg-bar { display: grid; grid-template-columns: 1fr 1fr; background: #e2e8f0; padding: 4px; border-radius: 13px; gap: 4px; }
     .seg-bar.three { grid-template-columns: 1fr 1fr 1fr; }
-    .seg-bar.four { grid-template-columns: 1fr 1fr 1fr 1fr; }
-    .seg-btn { padding: 8px 4px; border-radius: 10px; font-weight: 700; font-size: 11px; background: transparent; color: #475569; }
+    .seg-btn { padding: 9px 4px; border-radius: 10px; font-weight: 700; font-size: 11.5px; background: transparent; color: #475569; }
     .seg-btn.active { background: #fff; color: #0f172a; }
     .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn-primary { background: #2563eb; color: #fff; padding: 12px; border-radius: 13px; font-weight: 700; font-size: 13px; }
@@ -155,16 +154,9 @@
     </div>
 
     <main id="tabWork" class="section hidden">
-      <div class="seg-bar four">
-        <button type="button" id="wPerDay" onclick="setWorkPeriod('day')" class="seg-btn active">Kunlik</button>
-        <button type="button" id="wPerWeek" onclick="setWorkPeriod('week')" class="seg-btn">Haftalik</button>
-        <button type="button" id="wPerMonth" onclick="setWorkPeriod('month')" class="seg-btn">Oylik</button>
-        <button type="button" id="wPerAll" onclick="setWorkPeriod('all')" class="seg-btn">Umumiy</button>
-      </div>
-
       <div class="hero-card">
         <div class="hero-top">
-          <span id="workHeroTitle" style="font-size:11px;text-transform:uppercase;color:#93c5fd;font-weight:700;">Kunlik Daromad (Labo + Usta)</span>
+          <span style="font-size:11px;text-transform:uppercase;color:#93c5fd;font-weight:700;">Kunlik Daromad (Labo + Usta)</span>
           <span id="laboDoneCount" class="badge green">Bajarildi: 0 / 0 ta</span>
         </div>
         <div class="hero-grid">
@@ -179,11 +171,11 @@
             <small id="statServiceCount" style="margin-top:2px;">0 ta xizmat</small>
           </div>
           <div class="stat-box">
-            <small>Jami sof foyda</small>
+            <small>Jami sof kunlik foyda</small>
             <strong id="statTotalWorkIncome" style="font-size:16px;">0 so'm</strong>
           </div>
           <div class="stat-box blue">
-            <small>30% Jamg'arma</small>
+            <small>30% Jamg'arma (Jami)</small>
             <strong id="statSavings30" style="font-size:16px;">0 so'm</strong>
           </div>
         </div>
@@ -205,7 +197,7 @@
           <a id="yandexMultiLink" href="#" target="_blank" rel="noopener noreferrer" onclick="return checkMultiRoute()" class="btn-link btn-amber">🧭 Yandex Navigator</a>
         </div>
         <div class="progress-strip">
-          <span style="color:#475569;">Zakazlar holati:</span>
+          <span style="color:#475569;">Kunlik zakazlar holati:</span>
           <span id="dailyProgressText" style="color:#059669;">✅ 0 ta bajarildi (Jami: 0 ta)</span>
         </div>
         <div id="ordersList" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -232,14 +224,9 @@
 
     <main id="tabFamily" class="section hidden">
       <div class="card">
-        <div style="margin-bottom:8px;">
-          <strong style="font-size:15px;display:block;margin-bottom:8px;">Oilaviy Byudjet (<span id="budgetPeriodLabel">Bugun</span>)</strong>
-          <div class="seg-bar four">
-            <button type="button" id="fPerDay" onclick="setFamilyPeriod('day')" class="seg-btn active">Kunlik</button>
-            <button type="button" id="fPerWeek" onclick="setFamilyPeriod('week')" class="seg-btn">Haftalik</button>
-            <button type="button" id="fPerMonth" onclick="setFamilyPeriod('month')" class="seg-btn">Oylik</button>
-            <button type="button" id="fPerAll" onclick="setFamilyPeriod('all')" class="seg-btn">Umumiy</button>
-          </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:15px;">Oilaviy Byudjet (<span id="budgetPeriodLabel">Bugun</span>)</strong>
+          <button type="button" id="periodToggleBtn" onclick="toggleBudgetPeriod()" class="chip" style="padding:4px 10px;font-size:11px;">Oylikni ko'rish ↻</button>
         </div>
         <div class="budget-grid">
           <div class="person-box er">
@@ -256,10 +243,6 @@
           </div>
         </div>
         <div style="background:#f8fafc;padding:9px 12px;border-radius:11px;margin-top:8px;display:flex;justify-content:space-between;font-size:12px;">
-          <span>Jami daromad / Jami xarajat:</span>
-          <span><strong id="totalFamilyIncSum" style="color:#059669;">0</strong> / <strong id="totalFamilyExpSum" style="color:#e11d48;">0</strong></span>
-        </div>
-        <div style="background:#eff6ff;padding:9px 12px;border-radius:11px;margin-top:6px;display:flex;justify-content:space-between;font-size:12px;">
           <span>Umumiy oilaviy sof qoldiq:</span>
           <strong id="familyTotalBal" style="font-size:14px;">0 so'm</strong>
         </div>
@@ -301,7 +284,7 @@
       </div>
 
       <div class="card">
-        <small style="font-weight:700;color:#64748b;">Farzandlar uchun xarajat (<span id="kidPeriodLabel">Bugun</span>):</small>
+        <small style="font-weight:700;color:#64748b;">Farzandlar uchun xarajat (shu oyda):</small>
         <div class="exp-summary">
           <div class="exp-pill" style="background:#fffbeb;"><small>Temur</small><strong id="kidTemurTotal">0</strong></div>
           <div class="exp-pill" style="background:#fdf2f8;"><small>E'zoza</small><strong id="kidEzozaTotal">0</strong></div>
@@ -309,6 +292,7 @@
         </div>
       </div>
 
+      <div style="font-weight:700;font-size:13px;color:#475569;padding:0 4px;">📋 So'nggi harakatlar:</div>
       <div id="familyHistoryList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </main>
 
@@ -449,7 +433,8 @@
     };
     var DEFAULT_INCOME_SOURCES = ["Labo dostavka", "Usta / Santexnika", "Oylik maosh", "Qo'shimcha daromad", "Sovg'a / Boshqa"];
 
-    var familyRoom = localStorage.getItem('er_xotin_room') || '7788';
+    var familyRoom = '7788';
+    try { familyRoom = localStorage.getItem('er_xotin_room') || '7788'; } catch (e) {}
     byId('familyRoomInput').value = familyRoom;
 
     var state = null;
@@ -463,83 +448,15 @@
     var currentPayer = "client";
     var currentMerchantPaid = true;
     var currentServiceType = "Santexnika";
-    var workPeriod = "day";
-    var familyPeriod = "day";
+    var budgetPeriod = "day";
     var syncTimer = null;
     var lastSyncedJson = "";
-
-    function matchPeriod(itemDate, selDate, period) {
-      if (!itemDate) return false;
-      if (period === 'all') return true;
-      if (period === 'day') return itemDate === selDate;
-      if (period === 'month') return itemDate.slice(0, 7) === selDate.slice(0, 7);
-      if (period === 'week') {
-        var d1 = new Date(selDate + "T00:00:00");
-        var d2 = new Date(itemDate + "T00:00:00");
-        var diffDays = Math.floor((d1 - d2) / 86400000);
-        return diffDays >= 0 && diffDays <= 6;
-      }
-      return itemDate === selDate;
-    }
-
-    function setWorkPeriod(p) {
-      workPeriod = p;
-      byId('wPerDay').classList.toggle('active', p === 'day');
-      byId('wPerWeek').classList.toggle('active', p === 'week');
-      byId('wPerMonth').classList.toggle('active', p === 'month');
-      byId('wPerAll').classList.toggle('active', p === 'all');
-      var titles = { day: "Kunlik Daromad (Labo + Usta)", week: "Haftalik Daromad (7 kun)", month: "Oylik Daromad (Labo + Usta)", all: "Umumiy Jami Daromad" };
-      byId('workHeroTitle').textContent = titles[p];
-      renderWork();
-    }
-
-    function setFamilyPeriod(p) {
-      familyPeriod = p;
-      byId('fPerDay').classList.toggle('active', p === 'day');
-      byId('fPerWeek').classList.toggle('active', p === 'week');
-      byId('fPerMonth').classList.toggle('active', p === 'month');
-      byId('fPerAll').classList.toggle('active', p === 'all');
-      var labels = { day: "Bugun", week: "Haftalik (7 kun)", month: "Shu oy", all: "Umumiy (barcha vaqt)" };
-      byId('budgetPeriodLabel').textContent = labels[p];
-      byId('kidPeriodLabel').textContent = labels[p];
-      renderFamily();
-    }
-
-    function buildSingleMapUrl(address) {
-      return YANDEX_BASE + "?text=" + encodeURIComponent(address || '');
-    }
-
-    function updateMultiRouteLink() {
-      var link = byId('yandexMultiLink');
-      if (!link) return;
-      var date = getSelDate();
-      var dayOrders = state.orders.filter(function(o) { return o.date === date && o.address && o.address.trim() !== ''; });
-      var activeOrders = dayOrders.filter(function(o) { return !o.done; });
-      var targetList = activeOrders.length > 0 ? activeOrders : dayOrders;
-      if (targetList.length === 0) {
-        link.href = "#";
-      } else if (targetList.length === 1) {
-        link.href = buildSingleMapUrl(targetList[0].address);
-      } else {
-        var points = targetList.map(function(o) { return encodeURIComponent(o.address); }).join('~');
-        link.href = YANDEX_BASE + "?rtext=~" + points + "&rtt=auto";
-      }
-    }
-
-    function checkMultiRoute() {
-      var link = byId('yandexMultiLink');
-      if (!link || link.getAttribute('href') === '#') {
-        alert("Bu sana uchun manzilli buyurtmalar topilmadi!");
-        return false;
-      }
-      return true;
-    }
 
     function selectUser(user) {
       var code = byId('familyRoomInput').value.trim();
       if (!code) { alert("Oila kodini kiriting!"); return; }
       familyRoom = code;
-      localStorage.setItem('er_xotin_room', familyRoom);
+      try { localStorage.setItem('er_xotin_room', familyRoom); } catch (e) {}
       try {
         var cached = JSON.parse(localStorage.getItem('er_xotin_app_data_' + familyRoom));
         if (cached) state = cached;
@@ -596,9 +513,39 @@
       cancelPin();
     }
 
+    function buildSingleMapUrl(address) {
+      return YANDEX_BASE + "?text=" + encodeURIComponent(address || '');
+    }
+
+    function updateMultiRouteLink() {
+      var link = byId('yandexMultiLink');
+      if (!link) return;
+      var date = getSelDate();
+      var dayOrders = state.orders.filter(function(o) { return o.date === date && o.address && o.address.trim() !== ''; });
+      var activeOrders = dayOrders.filter(function(o) { return !o.done; });
+      var targetList = activeOrders.length > 0 ? activeOrders : dayOrders;
+      if (targetList.length === 0) {
+        link.href = "#";
+      } else if (targetList.length === 1) {
+        link.href = buildSingleMapUrl(targetList[0].address);
+      } else {
+        var points = targetList.map(function(o) { return encodeURIComponent(o.address); }).join('~');
+        link.href = YANDEX_BASE + "?rtext=~" + points + "&rtt=auto";
+      }
+    }
+
+    function checkMultiRoute() {
+      var link = byId('yandexMultiLink');
+      if (!link || link.getAttribute('href') === '#') {
+        alert("Bu sana uchun manzilli buyurtmalar topilmadi!");
+        return false;
+      }
+      return true;
+    }
+
     function saveState() {
       var jsonStr = JSON.stringify(state);
-      localStorage.setItem('er_xotin_app_data_' + familyRoom, jsonStr);
+      try { localStorage.setItem('er_xotin_app_data_' + familyRoom, jsonStr); } catch (e) {}
       lastSyncedJson = jsonStr;
       if (!familyRoom) return;
       byId('syncStatusText').textContent = 'Saqlanmoqda...';
@@ -628,7 +575,7 @@
               var remote = JSON.parse(remoteStr);
               state = Object.assign({ pin: '', orders: [], services: [], expenses: [], incomes: [], messages: [], categories: DEFAULT_CATEGORIES, incomeSources: DEFAULT_INCOME_SOURCES }, remote);
               lastSyncedJson = JSON.stringify(state);
-              localStorage.setItem('er_xotin_app_data_' + familyRoom, lastSyncedJson);
+              try { localStorage.setItem('er_xotin_app_data_' + familyRoom, lastSyncedJson); } catch (e) {}
               renderAll();
             }
           } else { saveState(); }
@@ -673,6 +620,13 @@
       byId('incomeFormCard').classList.toggle('hidden', mode !== 'income');
       byId('segExpBtn').classList.toggle('active', mode === 'expense');
       byId('segIncBtn').classList.toggle('active', mode === 'income');
+    }
+
+    function toggleBudgetPeriod() {
+      budgetPeriod = budgetPeriod === 'day' ? 'month' : 'day';
+      byId('budgetPeriodLabel').textContent = budgetPeriod === 'day' ? 'Bugun' : 'Shu oy';
+      byId('periodToggleBtn').textContent = budgetPeriod === 'day' ? "Oylikni ko'rish ↻" : "Kunlikni ko'rish ↻";
+      renderFamily();
     }
 
     function openOrderModal(id) {
@@ -841,3 +795,60 @@
       });
       var subs = state.categories[selectedMainCat] || [];
       var subBox = byId('subCatBox');
+      var subWrap = byId('subCatButtons');
+      if (subs.length > 0) {
+        subBox.classList.remove('hidden');
+        subWrap.innerHTML = '';
+        subs.forEach(function(sc) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'sub-chip' + (selectedSubCat === sc ? ' active' : '');
+          b.textContent = sc;
+          b.onclick = function() { selectedSubCat = sc; renderCategoryChips(); };
+          subWrap.appendChild(b);
+        });
+      } else { subBox.classList.add('hidden'); }
+      var incWrap = byId('incomeSourceButtons');
+      incWrap.innerHTML = '';
+      state.incomeSources.forEach(function(src) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + (selectedIncomeSource === src ? ' inc-active' : '');
+        b.textContent = src;
+        b.onclick = function() { selectedIncomeSource = src; renderCategoryChips(); };
+        incWrap.appendChild(b);
+      });
+    }
+
+    function addCategory() {
+      var name = prompt("Yangi xarajat bo'limi:");
+      if (name && name.trim()) {
+        state.categories[name.trim()] = [];
+        selectedMainCat = name.trim();
+        selectedSubCat = '';
+        saveState(); renderCategoryChips();
+      }
+    }
+    function addIncomeSrc() {
+      var name = prompt("Yangi daromad manbasi:");
+      if (name && name.trim()) {
+        state.incomeSources.push(name.trim());
+        selectedIncomeSource = name.trim();
+        saveState(); renderCategoryChips();
+      }
+    }
+    function saveExpense() {
+      var amt = Number(byId('expAmount').value || 0);
+      if (amt <= 0) { alert("Xarajat summasini kiriting!"); return; }
+      state.expenses.push({
+        id: Date.now(), date: getSelDate(), who: currentUser,
+        cat: selectedMainCat, sub: selectedSubCat,
+        amount: amt, note: byId('expNote').value.trim()
+      });
+      byId('expAmount').value = '';
+      byId('expNote').value = '';
+      saveState(); renderFamily();
+    }
+    function saveIncome() {
+      var amt = Number(byId('incAmount').value || 0);
+      if (amt <= 0) { alert("Daromad summasini
