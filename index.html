@@ -416,6 +416,8 @@
   </div>
 
   <script>
+    function byId(id) { return document.getElementById(id); }
+
     var API_BASE = atob("aHR0cHM6Ly9maXJlc3RvcmUuZ29vZ2xlYXBpcy5jb20vdjEvcHJvamVjdHMvb2lsYXZpeS1hcHAvZGF0YWJhc2VzLyhkZWZhdWx0KS9kb2N1bWVudHMvZmFtaWxpZXMv");
     var YANDEX_WEB = atob("aHR0cHM6Ly95YW5kZXgudXovbWFwcy8=");
 
@@ -431,7 +433,7 @@
     var DEFAULT_INCOME_SOURCES = ["Labo dostavka", "Usta / Santexnika", "Oylik maosh", "Qo'shimcha daromad", "Sovg'a / Boshqa"];
 
     var familyRoom = localStorage.getItem('er_xotin_room') || '7788';
-    document.getElementById('familyRoomInput').value = familyRoom;
+    byId('familyRoomInput').value = familyRoom;
 
     var state = null;
     try { state = JSON.parse(localStorage.getItem('er_xotin_app_data_' + familyRoom)); } catch (e) { state = null; }
@@ -448,22 +450,83 @@
     var syncTimer = null;
     var lastSyncedJson = "";
 
+    function selectUser(user) {
+      var code = byId('familyRoomInput').value.trim();
+      if (!code) { alert("Oila kodini kiriting!"); return; }
+      familyRoom = code;
+      localStorage.setItem('er_xotin_room', familyRoom);
+      try {
+        var cached = JSON.parse(localStorage.getItem('er_xotin_app_data_' + familyRoom));
+        if (cached) state = cached;
+      } catch (e) {}
+      if (user === 'Er' && state.pin && state.pin.length === 4) {
+        byId('pinBox').classList.remove('hidden');
+        byId('pinInput').value = '';
+        byId('pinInput').focus();
+      } else { enterApp(user); }
+    }
+
+    function cancelPin() { byId('pinBox').classList.add('hidden'); byId('pinError').classList.add('hidden'); }
+
+    function verifyPin() {
+      if (byId('pinInput').value === state.pin) {
+        byId('pinError').classList.add('hidden');
+        enterApp('Er');
+      } else { byId('pinError').classList.remove('hidden'); }
+    }
+
+    function enterApp(user) {
+      currentUser = user;
+      byId('loginScreen').classList.add('hidden');
+      byId('appScreen').classList.remove('hidden');
+      byId('activeUserBadge').textContent = user;
+      byId('activeRoomLabel').textContent = familyRoom;
+      var whoLabels = document.querySelectorAll('.who-label');
+      for (var i = 0; i < whoLabels.length; i++) { whoLabels[i].textContent = user; }
+      var nav = byId('bottomNav');
+      if (user === 'Er') {
+        byId('roleBadge').textContent = 'Ish + Oilaviy';
+        byId('navBtnWork').classList.remove('hidden');
+        nav.classList.remove('two-tabs');
+        byId('pinChangeSection').classList.remove('hidden');
+        switchTab('work');
+      } else {
+        byId('roleBadge').textContent = 'Oilaviy byudjet';
+        byId('navBtnWork').classList.add('hidden');
+        nav.classList.add('two-tabs');
+        byId('pinChangeSection').classList.add('hidden');
+        switchTab('family');
+      }
+      setToday();
+      syncNow();
+      if (syncTimer) clearInterval(syncTimer);
+      syncTimer = setInterval(syncNow, 4000);
+    }
+
+    function logout() {
+      if (syncTimer) clearInterval(syncTimer);
+      currentUser = null;
+      byId('appScreen').classList.add('hidden');
+      byId('loginScreen').classList.remove('hidden');
+      cancelPin();
+    }
+
     function saveState() {
       var jsonStr = JSON.stringify(state);
       localStorage.setItem('er_xotin_app_data_' + familyRoom, jsonStr);
       lastSyncedJson = jsonStr;
       if (!familyRoom) return;
-      document.getElementById('syncStatusText').textContent = 'Saqlanmoqda...';
+      byId('syncStatusText').textContent = 'Saqlanmoqda...';
       fetch(API_BASE + encodeURIComponent(familyRoom), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fields: { payload: { stringValue: jsonStr } } })
       }).then(function(res) {
-        document.getElementById('syncDot').style.background = res.ok ? '#10b981' : '#f59e0b';
-        document.getElementById('syncStatusText').textContent = res.ok ? 'Online' : 'Offline';
+        byId('syncDot').style.background = res.ok ? '#10b981' : '#f59e0b';
+        byId('syncStatusText').textContent = res.ok ? 'Online' : 'Offline';
       }).catch(function() {
-        document.getElementById('syncDot').style.background = '#f59e0b';
-        document.getElementById('syncStatusText').textContent = 'Offline';
+        byId('syncDot').style.background = '#f59e0b';
+        byId('syncStatusText').textContent = 'Offline';
       });
     }
 
@@ -472,8 +535,8 @@
       fetch(API_BASE + encodeURIComponent(familyRoom))
         .then(function(res) { return res.ok ? res.json() : null; })
         .then(function(data) {
-          document.getElementById('syncDot').style.background = '#10b981';
-          document.getElementById('syncStatusText').textContent = 'Online';
+          byId('syncDot').style.background = '#10b981';
+          byId('syncStatusText').textContent = 'Online';
           if (data && data.fields && data.fields.payload && data.fields.payload.stringValue) {
             var remoteStr = data.fields.payload.stringValue;
             if (remoteStr !== lastSyncedJson) {
@@ -486,112 +549,51 @@
           } else { saveState(); }
         })
         .catch(function() {
-          document.getElementById('syncDot').style.background = '#f59e0b';
-          document.getElementById('syncStatusText').textContent = 'Offline';
+          byId('syncDot').style.background = '#f59e0b';
+          byId('syncStatusText').textContent = 'Offline';
         });
     }
 
     function formatSum(num) { return Number(num || 0).toLocaleString('uz-UZ') + " so'm"; }
-    function getSelDate() { return document.getElementById('selectedDate').value; }
+    function getSelDate() { return byId('selectedDate').value; }
 
     function setToday() {
       var today = new Date().toISOString().split('T')[0];
-      document.getElementById('selectedDate').value = today;
+      byId('selectedDate').value = today;
       renderAll();
     }
 
-    function selectUser(user) {
-      var code = document.getElementById('familyRoomInput').value.trim();
-      if (!code) { alert("Oila kodini kiriting!"); return; }
-      familyRoom = code;
-      localStorage.setItem('er_xotin_room', familyRoom);
-      try {
-        var cached = JSON.parse(localStorage.getItem('er_xotin_app_data_' + familyRoom));
-        if (cached) state = cached;
-      } catch (e) {}
-      if (user === 'Er' && state.pin && state.pin.length === 4) {
-        document.getElementById('pinBox').classList.remove('hidden');
-        document.getElementById('pinInput').value = '';
-        document.getElementById('pinInput').focus();
-      } else { enterApp(user); }
-    }
-
-    function cancelPin() { document.getElementById('pinBox').classList.add('hidden'); document.getElementById('pinError').classList.add('hidden'); }
-
-    function verifyPin() {
-      if (document.getElementById('pinInput').value === state.pin) {
-        document.getElementById('pinError').classList.add('hidden');
-        enterApp('Er');
-      } else { document.getElementById('pinError').classList.remove('hidden'); }
-    }
-
-    function enterApp(user) {
-      currentUser = user;
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('appScreen').classList.remove('hidden');
-      document.getElementById('activeUserBadge').textContent = user;
-      document.getElementById('activeRoomLabel').textContent = familyRoom;
-      var whoLabels = document.querySelectorAll('.who-label');
-      for (var i = 0; i < whoLabels.length; i++) { whoLabels[i].textContent = user; }
-      var nav = document.getElementById('bottomNav');
-      if (user === 'Er') {
-        document.getElementById('roleBadge').textContent = 'Ish + Oilaviy';
-        document.getElementById('navBtnWork').classList.remove('hidden');
-        nav.classList.remove('two-tabs');
-        document.getElementById('pinChangeSection').classList.remove('hidden');
-        switchTab('work');
-      } else {
-        document.getElementById('roleBadge').textContent = 'Oilaviy byudjet';
-        document.getElementById('navBtnWork').classList.add('hidden');
-        nav.classList.add('two-tabs');
-        document.getElementById('pinChangeSection').classList.add('hidden');
-        switchTab('family');
-      }
-      setToday();
-      syncNow();
-      if (syncTimer) clearInterval(syncTimer);
-      syncTimer = setInterval(syncNow, 4000);
-    }
-
-    function logout() {
-      if (syncTimer) clearInterval(syncTimer);
-      currentUser = null;
-      document.getElementById('appScreen').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
-      cancelPin();
-    }
-
     function switchTab(tab) {
-      document.getElementById('tabWork').classList.toggle('hidden', tab !== 'work');
-      document.getElementById('tabFamily').classList.toggle('hidden', tab !== 'family');
-      document.getElementById('tabChat').classList.toggle('hidden', tab !== 'chat');
-      document.getElementById('dateBarWrap').classList.toggle('hidden', tab === 'chat');
-      document.getElementById('navBtnWork').classList.toggle('active', tab === 'work');
-      document.getElementById('navBtnFamily').classList.toggle('active', tab === 'family');
-      document.getElementById('navBtnChat').classList.toggle('active', tab === 'chat');
+      byId('tabWork').classList.toggle('hidden', tab !== 'work');
+      byId('tabFamily').classList.toggle('hidden', tab !== 'family');
+      byId('tabChat').classList.toggle('hidden', tab !== 'chat');
+      byId('dateBarWrap').classList.toggle('hidden', tab === 'chat');
+      byId('navBtnWork').classList.toggle('active', tab === 'work');
+      byId('navBtnFamily').classList.toggle('active', tab === 'family');
+      byId('navBtnChat').classList.toggle('active', tab === 'chat');
       renderAll();
     }
 
     function switchWorkSub(sub) {
-      document.getElementById('workLaboPane').classList.toggle('hidden', sub !== 'labo');
-      document.getElementById('workDebtPane').classList.toggle('hidden', sub !== 'debt');
-      document.getElementById('workServicePane').classList.toggle('hidden', sub !== 'service');
-      document.getElementById('segLaboBtn').classList.toggle('active', sub === 'labo');
-      document.getElementById('segDebtBtn').classList.toggle('active', sub === 'debt');
-      document.getElementById('segServiceBtn').classList.toggle('active', sub === 'service');
+      byId('workLaboPane').classList.toggle('hidden', sub !== 'labo');
+      byId('workDebtPane').classList.toggle('hidden', sub !== 'debt');
+      byId('workServicePane').classList.toggle('hidden', sub !== 'service');
+      byId('segLaboBtn').classList.toggle('active', sub === 'labo');
+      byId('segDebtBtn').classList.toggle('active', sub === 'debt');
+      byId('segServiceBtn').classList.toggle('active', sub === 'service');
     }
 
     function switchFamilyMode(mode) {
-      document.getElementById('expenseFormCard').classList.toggle('hidden', mode !== 'expense');
-      document.getElementById('incomeFormCard').classList.toggle('hidden', mode !== 'income');
-      document.getElementById('segExpBtn').classList.toggle('active', mode === 'expense');
-      document.getElementById('segIncBtn').classList.toggle('active', mode === 'income');
+      byId('expenseFormCard').classList.toggle('hidden', mode !== 'expense');
+      byId('incomeFormCard').classList.toggle('hidden', mode !== 'income');
+      byId('segExpBtn').classList.toggle('active', mode === 'expense');
+      byId('segIncBtn').classList.toggle('active', mode === 'income');
     }
 
     function toggleBudgetPeriod() {
       budgetPeriod = budgetPeriod === 'day' ? 'month' : 'day';
-      document.getElementById('budgetPeriodLabel').textContent = budgetPeriod === 'day' ? 'Bugun' : 'Shu oy';
-      document.getElementById('periodToggleBtn').textContent = budgetPeriod === 'day' ? "Oylikni ko'rish ↻" : "Kunlikni ko'rish ↻";
+      byId('budgetPeriodLabel').textContent = budgetPeriod === 'day' ? 'Bugun' : 'Shu oy';
+      byId('periodToggleBtn').textContent = budgetPeriod === 'day' ? "Oylikni ko'rish ↻" : "Kunlikni ko'rish ↻";
       renderFamily();
     }
 
@@ -614,67 +616,67 @@
     }
 
     function openOrderModal(id) {
-      document.getElementById('orderModal').classList.remove('hidden');
+      byId('orderModal').classList.remove('hidden');
       if (id) {
         var o = state.orders.find(function(x) { return x.id === id; });
-        document.getElementById('orderModalTitle').textContent = 'Buyurtmani tahrirlash';
-        document.getElementById('editOrderId').value = o.id;
-        document.getElementById('ordMerchantName').value = o.merchant || '';
-        document.getElementById('ordPhone').value = o.phone || '';
-        document.getElementById('ordAddress').value = o.address || '';
-        document.getElementById('ordProductPrice').value = o.productPrice || '';
-        document.getElementById('ordDeliveryPrice').value = o.deliveryPrice || '';
-        document.getElementById('ordPaidAmount').value = o.paidAmount || '';
-        document.getElementById('ordNote').value = o.note || '';
+        byId('orderModalTitle').textContent = 'Buyurtmani tahrirlash';
+        byId('editOrderId').value = o.id;
+        byId('ordMerchantName').value = o.merchant || '';
+        byId('ordPhone').value = o.phone || '';
+        byId('ordAddress').value = o.address || '';
+        byId('ordProductPrice').value = o.productPrice || '';
+        byId('ordDeliveryPrice').value = o.deliveryPrice || '';
+        byId('ordPaidAmount').value = o.paidAmount || '';
+        byId('ordNote').value = o.note || '';
         setPayer(o.payer || 'client');
         setMerchantPaid(o.merchantPaid !== false);
       } else {
-        document.getElementById('orderModalTitle').textContent = 'Yangi Buyurtma';
-        document.getElementById('editOrderId').value = '';
-        document.getElementById('ordMerchantName').value = '';
-        document.getElementById('ordPhone').value = '';
-        document.getElementById('ordAddress').value = '';
-        document.getElementById('ordProductPrice').value = '';
-        document.getElementById('ordDeliveryPrice').value = '';
-        document.getElementById('ordPaidAmount').value = '';
-        document.getElementById('ordNote').value = '';
+        byId('orderModalTitle').textContent = 'Yangi Buyurtma';
+        byId('editOrderId').value = '';
+        byId('ordMerchantName').value = '';
+        byId('ordPhone').value = '';
+        byId('ordAddress').value = '';
+        byId('ordProductPrice').value = '';
+        byId('ordDeliveryPrice').value = '';
+        byId('ordPaidAmount').value = '';
+        byId('ordNote').value = '';
         setPayer('client');
         setMerchantPaid(true);
       }
     }
-    function closeOrderModal() { document.getElementById('orderModal').classList.add('hidden'); }
+    function closeOrderModal() { byId('orderModal').classList.add('hidden'); }
 
     function setPayer(p) {
       currentPayer = p;
-      document.getElementById('payerClientBtn').classList.toggle('active', p === 'client');
-      document.getElementById('payerMerchantBtn').classList.toggle('active', p === 'merchant');
-      document.getElementById('merchantPayStatusBox').classList.toggle('hidden', p !== 'merchant');
+      byId('payerClientBtn').classList.toggle('active', p === 'client');
+      byId('payerMerchantBtn').classList.toggle('active', p === 'merchant');
+      byId('merchantPayStatusBox').classList.toggle('hidden', p !== 'merchant');
     }
     function setMerchantPaid(paid) {
       currentMerchantPaid = paid;
-      document.getElementById('mPaidYesBtn').classList.toggle('inc-active', paid);
-      document.getElementById('mPaidNoBtn').classList.toggle('active', !paid);
+      byId('mPaidYesBtn').classList.toggle('inc-active', paid);
+      byId('mPaidNoBtn').classList.toggle('active', !paid);
     }
     function fillFullPaid() {
-      var p = Number(document.getElementById('ordProductPrice').value || 0);
-      var d = Number(document.getElementById('ordDeliveryPrice').value || 0);
-      document.getElementById('ordPaidAmount').value = currentPayer === 'client' ? (p + d) : p;
+      var p = Number(byId('ordProductPrice').value || 0);
+      var d = Number(byId('ordDeliveryPrice').value || 0);
+      byId('ordPaidAmount').value = currentPayer === 'client' ? (p + d) : p;
     }
 
     function saveOrder() {
-      var id = document.getElementById('editOrderId').value;
+      var id = byId('editOrderId').value;
       var data = {
         id: id ? Number(id) : Date.now(),
         date: getSelDate(),
-        merchant: document.getElementById('ordMerchantName').value.trim(),
-        phone: document.getElementById('ordPhone').value.trim(),
-        address: document.getElementById('ordAddress').value.trim(),
-        productPrice: Number(document.getElementById('ordProductPrice').value || 0),
-        deliveryPrice: Number(document.getElementById('ordDeliveryPrice').value || 0),
+        merchant: byId('ordMerchantName').value.trim(),
+        phone: byId('ordPhone').value.trim(),
+        address: byId('ordAddress').value.trim(),
+        productPrice: Number(byId('ordProductPrice').value || 0),
+        deliveryPrice: Number(byId('ordDeliveryPrice').value || 0),
         payer: currentPayer,
         merchantPaid: currentPayer === 'merchant' ? currentMerchantPaid : true,
-        paidAmount: Number(document.getElementById('ordPaidAmount').value || 0),
-        note: document.getElementById('ordNote').value.trim(),
+        paidAmount: Number(byId('ordPaidAmount').value || 0),
+        note: byId('ordNote').value.trim(),
         done: false
       };
       if (id) {
@@ -711,42 +713,42 @@
     }
 
     function openServiceModal(id) {
-      document.getElementById('serviceModal').classList.remove('hidden');
+      byId('serviceModal').classList.remove('hidden');
       if (id) {
         var s = state.services.find(function(x) { return x.id === id; });
-        document.getElementById('serviceModalTitle').textContent = 'Xizmatni tahrirlash';
-        document.getElementById('editServiceId').value = s.id;
+        byId('serviceModalTitle').textContent = 'Xizmatni tahrirlash';
+        byId('editServiceId').value = s.id;
         setServiceType(s.type || 'Santexnika');
-        document.getElementById('srvPhone').value = s.phone || '';
-        document.getElementById('srvAddress').value = s.address || '';
-        document.getElementById('srvAmount').value = s.amount || '';
-        document.getElementById('srvNote').value = s.note || '';
+        byId('srvPhone').value = s.phone || '';
+        byId('srvAddress').value = s.address || '';
+        byId('srvAmount').value = s.amount || '';
+        byId('srvNote').value = s.note || '';
       } else {
-        document.getElementById('serviceModalTitle').textContent = 'Usta / Santexnika Xizmati';
-        document.getElementById('editServiceId').value = '';
+        byId('serviceModalTitle').textContent = 'Usta / Santexnika Xizmati';
+        byId('editServiceId').value = '';
         setServiceType('Santexnika');
-        document.getElementById('srvPhone').value = '';
-        document.getElementById('srvAddress').value = '';
-        document.getElementById('srvAmount').value = '';
-        document.getElementById('srvNote').value = '';
+        byId('srvPhone').value = '';
+        byId('srvAddress').value = '';
+        byId('srvAmount').value = '';
+        byId('srvNote').value = '';
       }
     }
-    function closeServiceModal() { document.getElementById('serviceModal').classList.add('hidden'); }
+    function closeServiceModal() { byId('serviceModal').classList.add('hidden'); }
     function setServiceType(t) {
       currentServiceType = t;
-      document.getElementById('srvTypeSantexBtn').classList.toggle('active', t === 'Santexnika');
-      document.getElementById('srvTypeUstaBtn').classList.toggle('active', t === 'Usta xizmati');
+      byId('srvTypeSantexBtn').classList.toggle('active', t === 'Santexnika');
+      byId('srvTypeUstaBtn').classList.toggle('active', t === 'Usta xizmati');
     }
     function saveService() {
-      var id = document.getElementById('editServiceId').value;
+      var id = byId('editServiceId').value;
       var data = {
         id: id ? Number(id) : Date.now(),
         date: getSelDate(),
         type: currentServiceType,
-        phone: document.getElementById('srvPhone').value.trim(),
-        address: document.getElementById('srvAddress').value.trim(),
-        amount: Number(document.getElementById('srvAmount').value || 0),
-        note: document.getElementById('srvNote').value.trim()
+        phone: byId('srvPhone').value.trim(),
+        address: byId('srvAddress').value.trim(),
+        amount: Number(byId('srvAmount').value || 0),
+        note: byId('srvNote').value.trim()
       };
       if (id) {
         var idx = state.services.findIndex(function(x) { return x.id === Number(id); });
@@ -762,7 +764,7 @@
     }
 
     function renderCategoryChips() {
-      var mainWrap = document.getElementById('mainCatButtons');
+      var mainWrap = byId('mainCatButtons');
       mainWrap.innerHTML = '';
       Object.keys(state.categories).forEach(function(cat) {
         var btn = document.createElement('button');
@@ -778,8 +780,8 @@
         mainWrap.appendChild(btn);
       });
       var subs = state.categories[selectedMainCat] || [];
-      var subBox = document.getElementById('subCatBox');
-      var subWrap = document.getElementById('subCatButtons');
+      var subBox = byId('subCatBox');
+      var subWrap = byId('subCatButtons');
       if (subs.length > 0) {
         subBox.classList.remove('hidden');
         subWrap.innerHTML = '';
@@ -792,7 +794,7 @@
           subWrap.appendChild(b);
         });
       } else { subBox.classList.add('hidden'); }
-      var incWrap = document.getElementById('incomeSourceButtons');
+      var incWrap = byId('incomeSourceButtons');
       incWrap.innerHTML = '';
       state.incomeSources.forEach(function(src) {
         var b = document.createElement('button');
@@ -822,4 +824,22 @@
       }
     }
     function saveExpense() {
-      var amt = Number(document.
+      var amt = Number(byId('expAmount').value || 0);
+      if (amt <= 0) { alert("Xarajat summasini kiriting!"); return; }
+      state.expenses.push({
+        id: Date.now(), date: getSelDate(), who: currentUser,
+        cat: selectedMainCat, sub: selectedSubCat,
+        amount: amt, note: byId('expNote').value.trim()
+      });
+      byId('expAmount').value = '';
+      byId('expNote').value = '';
+      saveState(); renderFamily();
+    }
+    function saveIncome() {
+      var amt = Number(byId('incAmount').value || 0);
+      if (amt <= 0) { alert("Daromad summasini kiriting!"); return; }
+      state.incomes.push({
+        id: Date.now(), date: getSelDate(), who: currentUser,
+        source: selectedIncomeSource,
+        amount: amt, note: byId('incNote').value.trim()
+      });
