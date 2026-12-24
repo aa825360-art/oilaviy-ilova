@@ -424,7 +424,9 @@
   </div>
 
   <script>
-    var PROJECT_ID = "oilaviy-app";
+    var API_BASE = atob("aHR0cHM6Ly9maXJlc3RvcmUuZ29vZ2xlYXBpcy5jb20vdjEvcHJvamVjdHMvb2lsYXZpeS1hcHAvZGF0YWJhc2VzLyhkZWZhdWx0KS9kb2N1bWVudHMvZmFtaWxpZXMv");
+    var YANDEX_WEB = atob("aHR0cHM6Ly95YW5kZXgudXovbWFwcy8=");
+
     var DEFAULT_CATEGORIES = {
       "Temur": ["Maktab / To'garak", "Kiyim-kechak", "O'quv qurollari", "Shirinlik / Cho'ntak puli"],
       "E'zoza": ["Maktab / To'garak", "Kiyim-kechak", "O'quv qurollari", "Shirinlik / Cho'ntak puli"],
@@ -454,10 +456,6 @@
     var syncTimer = null;
     var lastSyncedJson = "";
 
-    function getFirestoreDocUrl(room) {
-      return ["https:", "", "googleapis.com", "v1", "projects", PROJECT_ID, "databases", "(default)", "documents", "families", encodeURIComponent(room)].join("/");
-    }
-
     function saveState() {
       var jsonStr = JSON.stringify(state);
       localStorage.setItem('er_xotin_app_data_' + familyRoom, jsonStr);
@@ -465,7 +463,7 @@
       if (!familyRoom) return;
 
       document.getElementById('syncStatusText').textContent = 'Saqlanmoqda...';
-      fetch(getFirestoreDocUrl(familyRoom), {
+      fetch(API_BASE + encodeURIComponent(familyRoom), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fields: { payload: { stringValue: jsonStr } } })
@@ -485,7 +483,7 @@
 
     function syncNow() {
       if (!familyRoom) return;
-      fetch(getFirestoreDocUrl(familyRoom))
+      fetch(API_BASE + encodeURIComponent(familyRoom))
         .then(function(res) { return res.ok ? res.json() : null; })
         .then(function(data) {
           document.getElementById('syncDot').style.background = '#10b981';
@@ -621,9 +619,8 @@
     function openSingleYandex(address) {
       if (!address) return;
       var q = encodeURIComponent(address);
-      var webUrl = ["https:", "", "yandex.uz", "maps", "?text=" + q].join("/");
       window.location.href = "yandexnavi://map_search?text=" + q;
-      setTimeout(function() { window.open(webUrl, '_blank'); }, 900);
+      setTimeout(function() { window.open(YANDEX_WEB + "?text=" + q, '_blank'); }, 900);
     }
 
     function openYandexMultiRoute() {
@@ -636,8 +633,7 @@
       if (targetList.length === 1) { openSingleYandex(targetList[0].address); return; }
 
       var points = targetList.map(function(o) { return encodeURIComponent(o.address); }).join('~');
-      var routeUrl = ["https:", "", "yandex.uz", "maps", "?rtext=~" + points + "&rtt=auto"].join("/");
-      window.open(routeUrl, '_blank');
+      window.open(YANDEX_WEB + "?rtext=~" + points + "&rtt=auto", '_blank');
     }
 
     function openOrderModal(id) {
@@ -829,19 +825,3 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'chip' + (selectedIncomeSource === src ? ' inc-active' : '');
-        b.textContent = src;
-        b.onclick = function() { selectedIncomeSource = src; renderCategoryChips(); };
-        incWrap.appendChild(b);
-      });
-    }
-
-    function openAddCategoryModal() {
-      var name = prompt("Yangi xarajat bo'limi nomini kiriting:");
-      if (name && name.trim()) {
-        state.categories[name.trim()] = [];
-        selectedMainCat = name.trim();
-        selectedSubCat = '';
-        saveState(); renderCategoryChips();
-      }
-    }
-    function openAddIncomeSource
