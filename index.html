@@ -1112,7 +1112,29 @@
       renderFamily();
       renderChat();
     }
-  </script>
+    function autoUpdateDate() {
+  var now = new Date();
+  var y = now.getFullYear();
+  var m = String(now.getMonth() + 1).padStart(2, '0');
+  var d = String(now.getDate()).padStart(2, '0');
+  var today = y + '-' + m + '-' + d;
+
+  var dateInputs = document.querySelectorAll('input[type="date"]');
+  dateInputs.forEach(function(inp) {
+    if (inp.value !== today) {
+      inp.value = today;
+      inp.dispatchEvent(new Event('change'));
+    }
+  });
+}
+
+window.addEventListener('load', autoUpdateDate);
+document.addEventListener('visibilitychange', function() {
+  if (!document.hidden) autoUpdateDate();
+});
+setInterval(autoUpdateDate, 60000);
+// --- SHU YERGACHA ---
+</script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
 </html>
