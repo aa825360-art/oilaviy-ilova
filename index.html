@@ -422,7 +422,6 @@
     </div>
   </div>
 
-  <!-- Firebase SDK (Compat versiya - barcha brauzerlarda to'g'ridan-to'g'ri ishlaydi) -->
   <script src="https://gstatic.com"></script>
   <script src="https://gstatic.com"></script>
 
@@ -435,8 +434,14 @@
       messagingSenderId: "589825446379",
       appId: "1:589825446379:web:4d724a3f4c147bccdb89ae"
     };
-    firebase.initializeApp(firebaseConfig);
-    var db = firebase.firestore();
+
+    var db = null;
+    try {
+      if (typeof firebase !== 'undefined') {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+      }
+    } catch (err) { console.log(err); }
 
     var DEFAULT_CATEGORIES = {
       "Temur": ["Maktab / To'garak", "Kiyim-kechak", "O'quv qurollari", "Shirinlik / Cho'ntak puli"],
@@ -469,7 +474,7 @@
 
     function saveState() {
       localStorage.setItem('er_xotin_app_data_' + familyRoom, JSON.stringify(state));
-      if (!isRemoteUpdate && familyRoom) {
+      if (!isRemoteUpdate && familyRoom && db) {
         document.getElementById('syncStatusText').textContent = 'Saqlanmoqda...';
         db.collection('families').doc(familyRoom).set(state).then(function() {
           document.getElementById('syncDot').style.background = '#10b981';
@@ -482,6 +487,11 @@
     }
 
     function connectToCloudRoom(roomCode) {
+      if (!db) {
+        document.getElementById('syncDot').style.background = '#f59e0b';
+        document.getElementById('syncStatusText').textContent = 'Offline rejim';
+        return;
+      }
       if (unsubscribeRoom) unsubscribeRoom();
       unsubscribeRoom = db.collection('families').doc(roomCode).onSnapshot(function(doc) {
         document.getElementById('syncDot').style.background = '#10b981';
@@ -609,14 +619,12 @@
       renderFamily();
     }
 
-    // --- YANDEX NAVIGATOR VA YANDEX MAPS ---
     function openSingleYandex(address) {
       if (!address) return;
-      var yandexNavUrl = "yandexnavi://map_search?text=" + encodeURIComponent(address);
-      var yandexWebFallback = "https://yandex.uz" + encodeURIComponent(address);
-      window.location.href = yandexNavUrl;
+      var q = encodeURIComponent(address);
+      window.location.href = "yandexnavi://map_search?text=" + q;
       setTimeout(function() {
-        window.open(yandexWebFallback, '_blank');
+        window.open("https://yandex.uz" + q, '_blank');
       }, 900);
     }
 
@@ -636,11 +644,9 @@
       }
 
       var points = targetList.map(function(o) { return encodeURIComponent(o.address); }).join('~');
-      var yandexRouteUrl = "https://yandex.uz" + points + "&rtt=auto";
-      window.open(yandexRouteUrl, '_blank');
+      window.open("https://yandex.uz" + points + "&rtt=auto", '_blank');
     }
 
-    // --- BUYURTMALAR (LABO) ---
     function openOrderModal(id) {
       document.getElementById('orderModal').classList.remove('hidden');
       if (id) {
@@ -740,7 +746,6 @@
       if (o) { o.merchantPaid = true; saveState(); renderAll(); }
     }
 
-    // --- USTA / SANTEXNIKA ---
     function openServiceModal(id) {
       document.getElementById('serviceModal').classList.remove('hidden');
       if (id) {
@@ -792,7 +797,6 @@
       }
     }
 
-    // --- OILAVIY BYUDJET ---
     function renderCategoryChips() {
       var mainWrap = document.getElementById('mainCatButtons');
       mainWrap.innerHTML = '';
@@ -819,4 +823,32 @@
         subs.forEach(function(sc) {
           var b = document.createElement('button');
           b.type = 'button';
-          b.className
+          b.className = 'sub-chip' + (selectedSubCat === sc ? ' active' : '');
+          b.textContent = sc;
+          b.onclick = function() { selectedSubCat = sc; renderCategoryChips(); };
+          subWrap.appendChild(b);
+        });
+      } else { subBox.classList.add('hidden'); }
+
+      var incWrap = document.getElementById('incomeSourceButtons');
+      incWrap.innerHTML = '';
+      state.incomeSources.forEach(function(src) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + (selectedIncomeSource === src ? ' inc-active' : '');
+        b.textContent = src;
+        b.onclick = function() { selectedIncomeSource = src; renderCategoryChips(); };
+        incWrap.appendChild(b);
+      });
+    }
+
+    function openAddCategoryModal() {
+      var name = prompt("Yangi xarajat bo'limi nomini kiriting:");
+      if (name && name.trim()) {
+        state.categories[name.trim()] = [];
+        selectedMainCat = name.trim();
+        selectedSubCat = '';
+        saveState(); renderCategoryChips();
+      }
+    }
+    function openAddIncomeSourceModal() {
