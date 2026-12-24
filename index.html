@@ -597,11 +597,20 @@
       renderFamily();
     }
 
+       function launchUrl(url) {
+      var a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
     function openSingleYandex(address) {
       if (!address) return;
       var q = encodeURIComponent(address);
-      window.location.href = "yandexnavi://map_search?text=" + q;
-      setTimeout(function() { window.open(YANDEX_WEB + "?text=" + q, '_blank'); }, 900);
+      launchUrl(YANDEX_WEB + "?text=" + q);
     }
 
     function openYandexMultiRoute() {
@@ -612,7 +621,7 @@
       var targetList = activeOrders.length > 0 ? activeOrders : dayOrders;
       if (targetList.length === 1) { openSingleYandex(targetList[0].address); return; }
       var points = targetList.map(function(o) { return encodeURIComponent(o.address); }).join('~');
-      window.open(YANDEX_WEB + "?rtext=~" + points + "&rtt=auto", '_blank');
+      launchUrl(YANDEX_WEB + "?rtext=~" + points + "&rtt=auto");
     }
 
     function openOrderModal(id) {
