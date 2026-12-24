@@ -1105,35 +1105,21 @@
         histWrap.appendChild(row);
       });
     }
-
+    
     function renderAll() {
-      if (!currentUser) return;
-      renderWork();
-      renderFamily();
-      renderChat();
-    }
-    function autoUpdateDate() {
+  var inp = document.getElementById('selectedDate');
   var now = new Date();
-  var y = now.getFullYear();
-  var m = String(now.getMonth() + 1).padStart(2, '0');
-  var d = String(now.getDate()).padStart(2, '0');
-  var today = y + '-' + m + '-' + d;
+  var today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  if (inp && inp.value !== today && !window._manualDate) {
+    inp.value = today;
+  }
 
-  var dateInputs = document.querySelectorAll('input[type="date"]');
-  dateInputs.forEach(function(inp) {
-    if (inp.value !== today) {
-      inp.value = today;
-      inp.dispatchEvent(new Event('change'));
-    }
-  });
+  if (!currentUser) return;
+  renderWork();
+  renderFamily();
+  renderChat();
 }
 
-window.addEventListener('load', autoUpdateDate);
-document.addEventListener('visibilitychange', function() {
-  if (!document.hidden) autoUpdateDate();
-});
-setInterval(autoUpdateDate, 60000);
-// --- SHU YERGACHA ---
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
