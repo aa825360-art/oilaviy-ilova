@@ -851,4 +851,11 @@
     }
     function saveIncome() {
       var amt = Number(byId('incAmount').value || 0);
-      if (amt <= 0) { alert("Daromad summasini
+      if (amt <= 0) { alert("Daromad summasini kiriting!"); return; }
+      state.incomes.push({
+        id: Date.now(), date: getSelDate(), who: currentUser,
+        source: selectedIncomeSource,
+        amount: amt, note: byId('incNote').value.trim()
+      });
+      byId('incAmount').value = '';
+      byId('inc
