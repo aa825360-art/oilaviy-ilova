@@ -858,4 +858,256 @@
         amount: amt, note: byId('incNote').value.trim()
       });
       byId('incAmount').value = '';
-      byId('inc
+            byId('incNote').value = '';
+      saveState(); renderFamily();
+    }
+    function deleteFamilyItem(type, id) {
+      if (!confirm("O'chirilsinmi?")) return;
+      if (type === 'exp') state.expenses = state.expenses.filter(function(x) { return x.id !== id; });
+      else state.incomes = state.incomes.filter(function(x) { return x.id !== id; });
+      saveState(); renderFamily();
+    }
+
+    function sendChatMsg() {
+      var inp = byId('chatInput');
+      var txt = inp.value.trim();
+      if (!txt) return;
+      var now = new Date();
+      var timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+      state.messages.push({ id: Date.now(), sender: currentUser, text: txt, time: timeStr });
+      inp.value = '';
+      saveState(); renderChat();
+    }
+    function sendQuickMsg(txt) {
+      byId('chatInput').value = txt;
+      sendChatMsg();
+    }
+    function clearChat() {
+      if (confirm("Barcha xabarlarni tozalaysizmi?")) {
+        state.messages = []; saveState(); renderChat();
+      }
+    }
+    function renderChat() {
+      var box = byId('chatMessagesBox');
+      box.innerHTML = '';
+      if (!state.messages || state.messages.length === 0) {
+        box.innerHTML = '<div style="text-align:center;color:#64748b;margin:auto;font-size:12px;">Hozircha xabarlar yo\'q. Yozilgan xabar ikkinchi telefonda darhol ko\'rinadi.</div>';
+        return;
+      }
+      state.messages.forEach(function(m) {
+        var isMine = m.sender === currentUser;
+        var div = document.createElement('div');
+        div.className = 'msg-bubble ' + (isMine ? 'msg-mine' : 'msg-other');
+        div.innerHTML = '<strong>' + m.sender + ':</strong> ' + m.text + '<span class="msg-meta">' + m.time + '</span>';
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function openSettingsModal() { byId('settingsModal').classList.remove('hidden'); }
+    function closeSettingsModal() { byId('settingsModal').classList.add('hidden'); }
+    function changePin() {
+      var p = byId('newPinInput').value.trim();
+      if (p.length !== 4 || isNaN(p)) { alert("4 ta raqam kiriting!"); return; }
+      state.pin = p; saveState(); alert("PIN-kod o'rnatildi!");
+    }
+    function disablePin() { state.pin = ''; saveState(); alert("PIN-kod o'chirildi!"); }
+    function exportBackup() {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'er_xotin_zaxira_' + getSelDate() + '.json';
+      a.click();
+    }
+    function importBackup(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          var imported = JSON.parse(ev.target.result);
+          state = Object.assign({ pin: '', orders: [], services: [], expenses: [], incomes: [], messages: [], categories: DEFAULT_CATEGORIES, incomeSources: DEFAULT_INCOME_SOURCES }, imported);
+          saveState(); renderAll(); closeSettingsModal();
+          alert("Ma'lumotlar tiklandi va bulutga yuklandi!");
+        } catch (err) { alert("Fayl xato!"); }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderWork() {
+      updateMultiRouteLink();
+      var date = getSelDate();
+      var dayOrders = state.orders.filter(function(o) { return o.date === date; });
+      var doneCount = dayOrders.filter(function(o) { return o.done; }).length;
+      var totalCount = dayOrders.length;
+
+      byId('laboDoneCount').textContent = "Bajarildi: " + doneCount + " / " + totalCount + " ta";
+      byId('dailyProgressText').textContent = "✅ " + doneCount + " ta bajarildi (Jami: " + totalCount + " ta)";
+
+      var paidDel = 0, pendingDel = 0, merchantTot = 0;
+      dayOrders.forEach(function(o) {
+        merchantTot += o.productPrice;
+        if (o.payer === 'merchant' && !o.merchantPaid) pendingDel += o.deliveryPrice;
+        else paidDel += o.deliveryPrice;
+      });
+
+      var dayServices = state.services.filter(function(s) { return s.date === date; });
+      var srvTot = dayServices.reduce(function(acc, s) { return acc + s.amount; }, 0);
+      var totalWork = paidDel + srvTot;
+
+      byId('statPaidDelivery').textContent = formatSum(paidDel);
+      byId('statPendingDelivery').textContent = "Qarzda: " + formatSum(pendingDel);
+      byId('statServiceTotal').textContent = formatSum(srvTot);
+      byId('statServiceCount').textContent = dayServices.length + " ta xizmat";
+      byId('statTotalWorkIncome').textContent = formatSum(totalWork);
+      byId('statSavings30').textContent = formatSum(Math.round(totalWork * 0.3));
+      byId('statMerchantTotal').textContent = formatSum(merchantTot);
+
+      var ordWrap = byId('ordersList');
+      ordWrap.innerHTML = '';
+      dayOrders.forEach(function(o, idx) {
+        var isDebt = o.payer === 'merchant' && !o.merchantPaid;
+        var mapBtn = o.address ? '<a href="' + buildSingleMapUrl(o.address) + '" target="_blank" rel="noopener noreferrer" class="map-mini-btn">🧭 Yandex</a>' : '';
+        var card = document.createElement('div');
+        card.className = 'card ord-card' + (o.done ? ' done' : '') + (isDebt ? ' debt-border' : '');
+        card.innerHTML =
+          '<div class="ord-head">' +
+            '<div><span class="ord-num">#' + (idx + 1) + '</span>' +
+            (o.merchant ? '<strong style="margin-left:6px;">' + o.merchant + '</strong>' : '') +
+            (o.phone ? '<a href="tel:' + o.phone + '" class="ord-phone">' + o.phone + '</a>' : '') + '</div>' +
+            '<div class="move-btns">' +
+              '<button type="button" onclick="moveOrder(' + o.id + ',-1)">↑</button>' +
+              '<button type="button" onclick="moveOrder(' + o.id + ',1)">↓</button>' +
+              '<button type="button" onclick="openOrderModal(' + o.id + ')">✏️</button>' +
+              '<button type="button" onclick="deleteOrder(' + o.id + ')" style="color:#e11d48;">🗑</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="addr-bar"><span>📍 ' + (o.address || 'Manzil kiritilmagan') + '</span>' + mapBtn + '</div>' +
+          '<div class="money-grid">' +
+            '<div><span>Tovar</span><strong>' + formatSum(o.productPrice) + '</strong></div>' +
+            '<div><span>Yo\'lkira (' + (o.payer === 'client' ? 'Mijoz' : 'Savdogar') + ')</span><strong style="color:' + (isDebt ? '#e11d48' : '#059669') + ';">' + formatSum(o.deliveryPrice) + '</strong></div>' +
+            '<div><span>Olingan pul</span><strong>' + formatSum(o.paidAmount) + '</strong></div>' +
+          '</div>' +
+          (o.note ? '<p style="font-size:12px;color:#64748b;margin-bottom:8px;">📝 ' + o.note + '</p>' : '') +
+          '<div class="ord-foot">' +
+            '<button type="button" onclick="toggleOrderDone(' + o.id + ')" class="chip ' + (o.done ? 'inc-active' : '') + '">' + (o.done ? '✅ Bajarildi' : '⏳ Bajarilmadi (Belgilash)') + '</button>' +
+            (isDebt ? '<span style="color:#e11d48;font-weight:700;font-size:12px;">⚠️ Savdogar qarzi</span>' : '') +
+          '</div>';
+        ordWrap.appendChild(card);
+      });
+
+      var allDebts = state.orders.filter(function(o) { return o.payer === 'merchant' && !o.merchantPaid; });
+      var debtSum = allDebts.reduce(function(acc, o) { return acc + o.deliveryPrice; }, 0);
+      byId('debtCountBadge').textContent = allDebts.length;
+      byId('totalMerchantDebtSum').textContent = formatSum(debtSum);
+      byId('totalMerchantDebtCount').textContent = allDebts.length + " ta zakaz";
+
+      var debtWrap = byId('debtOrdersList');
+      debtWrap.innerHTML = '';
+      allDebts.forEach(function(o) {
+        var dCard = document.createElement('div');
+        dCard.className = 'card ord-card debt-border';
+        dCard.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<div><strong>' + (o.merchant || 'Savdogar') + '</strong> <small style="color:#64748b;">(' + o.date + ')</small>' +
+            '<div style="font-size:12px;color:#475569;margin-top:2px;">📍 ' + (o.address || '-') + '</div></div>' +
+            '<div style="text-align:right;"><strong style="color:#e11d48;display:block;">' + formatSum(o.deliveryPrice) + '</strong>' +
+            '<button type="button" onclick="markDebtPaid(' + o.id + ')" class="chip inc-active" style="margin-top:4px;padding:4px 8px;font-size:11px;">To\'landi ✓</button></div>' +
+          '</div>';
+        debtWrap.appendChild(dCard);
+      });
+
+      var srvWrap = byId('servicesList');
+      srvWrap.innerHTML = '';
+      dayServices.forEach(function(s) {
+        var sc = document.createElement('div');
+        sc.className = 'card srv-card';
+        sc.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<div><strong>' + s.type + '</strong>' + (s.phone ? ' <a href="tel:' + s.phone + '" class="ord-phone">' + s.phone + '</a>' : '') +
+            '<div style="font-size:12px;color:#475569;margin-top:3px;">📍 ' + (s.address || '-') + '</div>' +
+            (s.note ? '<div style="font-size:12px;color:#64748b;margin-top:2px;">📝 ' + s.note + '</div>' : '') + '</div>' +
+            '<div style="text-align:right;"><strong style="color:#d97706;font-size:15px;display:block;">' + formatSum(s.amount) + '</strong>' +
+            '<div class="move-btns" style="margin-top:6px;"><button type="button" onclick="openServiceModal(' + s.id + ')">✏️</button>' +
+            '<button type="button" onclick="deleteService(' + s.id + ')" style="color:#e11d48;">🗑</button></div></div>' +
+          '</div>';
+        srvWrap.appendChild(sc);
+      });
+    }
+
+    function renderFamily() {
+      renderCategoryChips();
+      var date = getSelDate();
+      var monthPrefix = date.slice(0, 7);
+      var filterFn = function(item) {
+        return budgetPeriod === 'day' ? item.date === date : item.date.indexOf(monthPrefix) === 0;
+      };
+
+      var erInc = 0, erExp = 0, xotinInc = 0, xotinExp = 0;
+      state.incomes.filter(filterFn).forEach(function(i) {
+        if (i.who === 'Xotin') xotinInc += i.amount; else erInc += i.amount;
+      });
+      state.expenses.filter(filterFn).forEach(function(e) {
+        if (e.who === 'Xotin') xotinExp += e.amount; else erExp += e.amount;
+      });
+
+      byId('erIncStat').textContent = formatSum(erInc);
+      byId('erExpStat').textContent = formatSum(erExp);
+      byId('erBalStat').textContent = formatSum(erInc - erExp);
+
+      byId('xotinIncStat').textContent = formatSum(xotinInc);
+      byId('xotinExpStat').textContent = formatSum(xotinExp);
+      byId('xotinBalStat').textContent = formatSum(xotinInc - xotinExp);
+
+      byId('familyTotalBal').textContent = formatSum((erInc + xotinInc) - (erExp + xotinExp));
+
+      var tSum = 0, eSum = 0, mSum = 0;
+      state.expenses.filter(function(x) { return x.date.indexOf(monthPrefix) === 0; }).forEach(function(x) {
+        if (x.cat === 'Temur') tSum += x.amount;
+        if (x.cat === "E'zoza") eSum += x.amount;
+        if (x.cat === 'Mehribon') mSum += x.amount;
+      });
+      byId('kidTemurTotal').textContent = formatSum(tSum);
+      byId('kidEzozaTotal').textContent = formatSum(eSum);
+      byId('kidMehribonTotal').textContent = formatSum(mSum);
+
+      var histWrap = byId('familyHistoryList');
+      histWrap.innerHTML = '';
+      var dayExps = state.expenses.filter(function(x) { return x.date === date; });
+      var dayIncs = state.incomes.filter(function(x) { return x.date === date; });
+
+      dayIncs.forEach(function(i) {
+        var row = document.createElement('div');
+        row.className = 'card';
+        row.style.borderLeft = '4px solid #059669';
+        row.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<div><span class="badge green" style="margin-left:0;">' + i.who + '</span> <strong>' + i.source + '</strong>' +
+          (i.note ? '<div style="font-size:12px;color:#64748b;margin-top:2px;">' + i.note + '</div>' : '') + '</div>' +
+          '<div><strong style="color:#059669;">+' + formatSum(i.amount) + '</strong> ' +
+          '<button type="button" onclick="deleteFamilyItem(\'inc\',' + i.id + ')" style="background:none;color:#94a3b8;margin-left:6px;">🗑</button></div></div>';
+        histWrap.appendChild(row);
+      });
+
+      dayExps.forEach(function(e) {
+        var row = document.createElement('div');
+        row.className = 'card';
+        row.style.borderLeft = '4px solid #e11d48';
+        row.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<div><span class="badge" style="margin-left:0;background:#475569;">' + e.who + '</span> <strong>' + e.cat + (e.sub ? ' • ' + e.sub : '') + '</strong>' +
+          (e.note ? '<div style="font-size:12px;color:#64748b;margin-top:2px;">' + e.note + '</div>' : '') + '</div>' +
+          '<div><strong style="color:#e11d48;">-' + formatSum(e.amount) + '</strong> ' +
+          '<button type="button" onclick="deleteFamilyItem(\'exp\',' + e.id + ')" style="background:none;color:#94a3b8;margin-left:6px;">🗑</button></div></div>';
+        histWrap.appendChild(row);
+      });
+    }
+
+    function renderAll() {
+      if (!currentUser) return;
+      renderWork();
+      renderFamily();
+      renderChat();
+    }
+  </script>
+</body>
+</html>
+
