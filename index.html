@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Er & Xotin — Labo, Byudjet va Chat</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #1e293b; padding-bottom: 85px; font-size: 14px; }
+    .hidden { display: none !important; }
+    button { cursor: pointer; border: none; font-family: inherit; }
+    button:active { opacity: 0.85; }
+    input { font-family: inherit; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; font-size: 14px; width: 100%; background: #fff; outline: none; }
+    .login-wrap { min-height: 100vh; background: #0f172a; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; }
+    .login-box { width: 100%; max-width: 400px; }
+    .logo-icon { width: 68px; height: 68px; background: #2563eb; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 34px; margin: 0 auto 14px; }
+    .family-code-box { background: #1e293b; border: 1px solid #334155; padding: 14px; border-radius: 16px; margin-top: 16px; text-align: left; }
+    .family-code-box label { font-size: 11px; color: #93c5fd; font-weight: 700; display: block; margin-bottom: 6px; }
+    .family-code-box input { background: #0f172a; color: #fff; border-color: #475569; font-weight: 700; text-align: center; letter-spacing: 2px; font-size: 16px; }
+    .user-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .user-card { background: #1e293b; border: 1px solid #334155; color: #fff; padding: 22px 12px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .user-card span.emo { font-size: 36px; }
+    .user-card strong { font-size: 17px; }
+    .user-card small { font-size: 11px; color: #93c5fd; }
+    .pin-panel { background: #1e293b; border: 1px solid #334155; padding: 18px; border-radius: 18px; margin-top: 18px; }
+    .pin-input { width: 150px; text-align: center; font-size: 24px; letter-spacing: 8px; background: #0f172a; color: #fff; margin: 10px auto; display: block; }
+    .app-wrap { max-width: 540px; margin: 0 auto; }
+    header { background: #0f172a; color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 11px; background: #2563eb; padding: 3px 9px; border-radius: 20px; margin-left: 6px; font-weight: 600; }
+    .badge.green { background: #059669; }
+    .sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-right: 4px; }
+    .hdr-btn { background: #1e293b; color: #fff; padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+    .date-bar { padding: 12px 14px 0; display: flex; gap: 8px; }
+    .date-bar input { flex: 1; font-weight: 600; }
+    .today-btn { background: #fff; color: #2563eb; border: 1.5px solid #cbd5e1; padding: 0 14px; border-radius: 12px; font-weight: 700; font-size: 13px; }
+    .section { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .hero-card { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; border-radius: 18px; padding: 16px; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box { background: rgba(255,255,255,0.12); padding: 10px; border-radius: 12px; }
+    .stat-box small { display: block; font-size: 11px; color: #cbd5e1; }
+    .stat-box strong { display: block; font-size: 15px; margin-top: 2px; color: #34d399; }
+    .stat-box.blue strong { color: #7dd3fc; }
+    .stat-box.amber strong { color: #fcd34d; }
+    .hero-foot { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.15); display: flex; justify-content: space-between; font-size: 12px; }
+    .seg-bar { display: grid; grid-template-columns: 1fr 1fr; background: #e2e8f0; padding: 4px; border-radius: 13px; gap: 4px; }
+    .seg-bar.three { grid-template-columns: 1fr 1fr 1fr; }
+    .seg-btn { padding: 9px 4px; border-radius: 10px; font-weight: 700; font-size: 11.5px; background: transparent; color: #475569; }
+    .seg-btn.active { background: #fff; color: #0f172a; }
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-primary { background: #2563eb; color: #fff; padding: 12px; border-radius: 13px; font-weight: 700; font-size: 13px; }
+    .btn-green { background: #059669; color: #fff; padding: 12px; border-radius: 13px; font-weight: 700; font-size: 13px; }
+    .btn-amber { background: #d97706; color: #fff; padding: 12px; border-radius: 13px; font-weight: 700; font-size: 13px; }
+    .btn-dark { background: #0f172a; color: #fff; padding: 12px; border-radius: 13px; font-weight: 700; font-size: 13px; width: 100%; }
+    .progress-strip { background: #fff; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; border: 1px solid #e2e8f0; }
+    .ord-card { border-left: 5px solid #2563eb; }
+    .ord-card.done { border-left-color: #10b981; opacity: 0.85; background: #f8fafc; }
+    .ord-card.debt-border { border-left-color: #e11d48; }
+    .srv-card { border-left: 5px solid #d97706; }
+    .ord-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .ord-num { background: #0f172a; color: #fff; font-weight: 800; font-size: 12px; padding: 4px 9px; border-radius: 8px; }
+    .ord-phone { color: #2563eb; font-weight: 700; text-decoration: underline; margin-left: 6px; }
+    .move-btns button { background: #f1f5f9; padding: 5px 8px; border-radius: 8px; font-size: 12px; margin-left: 3px; font-weight: 700; }
+    .addr-bar { background: #f8fafc; padding: 8px 10px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 8px; gap: 8px; }
+    .map-mini-btn { background: #fef3c7; color: #92400e; padding: 5px 9px; border-radius: 8px; font-weight: 700; font-size: 11px; white-space: nowrap; }
+    .money-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; background: #f8fafc; padding: 8px; border-radius: 10px; text-align: center; font-size: 11px; margin-bottom: 10px; }
+    .money-grid strong { display: block; font-size: 12px; margin-top: 2px; }
+    .ord-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .debt-banner { background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 14px; padding: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .budget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .person-box { border-radius: 12px; padding: 10px; border: 1px solid #e2e8f0; }
+    .person-box.er { background: #eff6ff; border-color: #bfdbfe; }
+    .person-box.xotin { background: #ecfdf5; border-color: #a7f3d0; }
+    .person-box h4 { font-size: 13px; margin-bottom: 6px; }
+    .p-row { display: flex; justify-content: space-between; font-size: 12px; margin-top: 3px; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chip { padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+    .chip.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .chip.inc-active { background: #059669; color: #fff; border-color: #059669; }
+    .sub-box { background: #f8fafc; padding: 10px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 8px; }
+    .sub-chip { padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 600; background: #fff; color: #475569; border: 1px solid #cbd5e1; }
+    .sub-chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .exp-summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center; margin-top: 8px; }
+    .exp-pill { padding: 9px 6px; border-radius: 12px; background: #f8fafc; }
+    .exp-pill strong { display: block; font-size: 12px; margin-top: 2px; }
+    .chat-box { display: flex; flex-direction: column; gap: 8px; min-height: 54vh; max-height: 58vh; overflow-y: auto; padding: 10px; background: #e2e8f0; border-radius: 16px; }
+    .msg-bubble { max-width: 80%; padding: 10px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.4; }
+    .msg-mine { align-self: flex-end; background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
+    .msg-other { align-self: flex-start; background: #fff; color: #1e293b; border-bottom-left-radius: 4px; }
+    .msg-meta { font-size: 10px; opacity: 0.75; margin-top: 4px; display: block; text-align: right; }
+    .chat-input-bar { display: flex; gap: 8px; margin-top: 4px; }
+    .quick-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 540px; margin: 0 auto; background: #fff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 8px 0; z-index: 30; }
+    .bottom-nav.two-tabs { grid-template-columns: 1fr 1fr; }
+    .nav-btn { background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: #94a3b8; }
+    .nav-btn.active { color: #2563eb; }
+    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-body { background: #fff; width: 100%; max-width: 440px; border-radius: 20px; padding: 18px; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .field-lbl { font-size: 11px; font-weight: 700; color: #64748b; display: block; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-box">
+      <div class="logo-icon">📒</div>
+      <h1 style="font-size:22px;font-weight:800;">Er &amp; Xotin — Oilaviy Ilova</h1>
+      <p style="color:#94a3b8;font-size:13px;margin-top:4px;">Ikkala telefonda ham bir xil Oila kodini yozing</p>
+
+      <div class="family-code-box">
+        <label for="familyRoomInput">🔑 OILA KODI (Masalan: 7788 yoki telefon raqam)</label>
+        <input id="familyRoomInput" type="text" placeholder="7788" value="7788" />
+      </div>
+
+      <div class="user-grid">
+        <button type="button" onclick="selectUser('Er')" class="user-card">
+          <span class="emo">🚚</span><strong>Er</strong><small>Ish + Byudjet + Chat</small>
+        </button>
+        <button type="button" onclick="selectUser('Xotin')" class="user-card">
+          <span class="emo">🏡</span><strong>Xotin</strong><small style="color:#6ee7b7;">Byudjet + Chat</small>
+        </button>
+      </div>
+
+      <div id="pinBox" class="pin-panel hidden">
+        <p style="font-size:13px;color:#cbd5e1;">PIN-kodni kiriting</p>
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="pin-input" />
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button type="button" onclick="verifyPin()" class="btn-primary" style="padding:10px 24px;">Kirish</button>
+          <button type="button" onclick="cancelPin()" class="hdr-btn" style="padding:10px 16px;">Bekor</button>
+        </div>
+        <p id="pinError" style="color:#fb7185;font-size:12px;margin-top:8px;" class="hidden">PIN-kod noto'g'ri!</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="appScreen" class="app-wrap hidden">
+    <header>
+      <div>
+        <strong id="activeUserBadge" style="font-size:16px;">Er</strong>
+        <span id="roleBadge" class="badge">Ish + Oilaviy</span>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">
+          <span class="sync-dot" id="syncDot"></span><span id="syncStatusText">Online</span> • Kod: <strong id="activeRoomLabel" style="color:#fff;">7788</strong>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" onclick="openSettingsModal()" class="hdr-btn">⚙️</button>
+        <button type="button" onclick="logout()" class="hdr-btn">Chiqish</button>
+      </div>
+    </header>
+
+    <div id="dateBarWrap" class="date-bar">
+      <input id="selectedDate" type="date" onchange="renderAll()" />
+      <button type="button" onclick="setToday()" class="today-btn">Bugun</button>
+    </div>
+
+    <main id="tabWork" class="section hidden">
+      <div class="hero-card">
+        <div class="hero-top">
+          <span style="font-size:11px;text-transform:uppercase;color:#93c5fd;font-weight:700;">Kunlik Daromad (Labo + Usta)</span>
+          <span id="laboDoneCount" class="badge green">Bajarildi: 0 / 0 ta</span>
+        </div>
+        <div class="hero-grid">
+          <div class="stat-box">
+            <small>Labo yo'lkira (olingan)</small>
+            <strong id="statPaidDelivery">0 so'm</strong>
+            <small id="statPendingDelivery" style="color:#fcd34d;margin-top:2px;">Qarzda: 0</small>
+          </div>
+          <div class="stat-box amber">
+            <small>Usta &amp; Santexnika</small>
+            <strong id="statServiceTotal">0 so'm</strong>
+            <small id="statServiceCount" style="margin-top:2px;">0 ta xizmat</small>
+          </div>
+          <div class="stat-box">
+            <small>Jami sof kunlik foyda</small>
+            <strong id="statTotalWorkIncome" style="font-size:16px;">0 so'm</strong>
+          </div>
+          <div class="stat-box blue">
+            <small>30% Jamg'arma (Jami)</small>
+            <strong id="statSavings30" style="font-size:16px;">0 so'm</strong>
+          </div>
+        </div>
+        <div class="hero-foot">
+          <span style="color:#cbd5e1;">Savdogarga beriladigan (tovar):</span>
+          <strong id="statMerchantTotal">0 so'm</strong>
+        </div>
+      </div>
+
+      <div class="seg-bar three">
+        <button type="button" id="segLaboBtn" onclick="switchWorkSub('labo')" class="seg-btn active">🚚 Labo</button>
+        <button type="button" id="segDebtBtn" onclick="switchWorkSub('debt')" class="seg-btn">📒 Qarzlar (<span id="debtCountBadge">0</span>)</button>
+        <button type="button" id="segServiceBtn" onclick="switchWorkSub('service')" class="seg-btn">🔧 Usta</button>
+      </div>
+
+      <div id="workLaboPane" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="action-grid">
+          <button type="button" onclick="openOrderModal()" class="btn-primary">➕ Buyurtma qo'shish</button>
+          <button type="button" onclick="openYandexMultiRoute()" class="btn-amber">🧭 Yandex Navigator</button>
+        </div>
+
+        <div class="progress-strip">
+          <span style="color:#475569;">Kunlik zakazlar holati:</span>
+          <span id="dailyProgressText" style="color:#059669;">✅ 0 ta bajarildi (Jami: 0 ta)</span>
+        </div>
+
+        <div id="ordersList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <div id="workDebtPane" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="debt-banner">
+          <div>
+            <small style="color:#be123c;font-weight:700;display:block;">Savdogarlar to'lamagan yo'lkira qarzi</small>
+            <strong id="totalMerchantDebtSum" style="font-size:18px;color:#e11d48;">0 so'm</strong>
+          </div>
+          <div style="text-align:right;">
+            <span id="totalMerchantDebtCount" style="background:#e11d48;color:#fff;padding:5px 10px;border-radius:10px;font-weight:800;font-size:12px;">0 ta zakaz</span>
+          </div>
+        </div>
+        <div id="debtOrdersList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <div id="workServicePane" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <button type="button" onclick="openServiceModal()" class="btn-amber" style="width:100%;">➕ Usta / Santexnika xizmati qo'shish</button>
+        <div id="servicesList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </main>
+
+    <main id="tabFamily" class="section hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:15px;">Oilaviy Byudjet (<span id="budgetPeriodLabel">Bugun</span>)</strong>
+          <button type="button" id="periodToggleBtn" onclick="toggleBudgetPeriod()" class="chip" style="padding:4px 10px;font-size:11px;">Oylikni ko'rish ↻</button>
+        </div>
+        <div class="budget-grid">
+          <div class="person-box er">
+            <h4 style="color:#1d4ed8;">👨 Er</h4>
+            <div class="p-row"><span>Daromad:</span><strong id="erIncStat" style="color:#059669;">0</strong></div>
+            <div class="p-row"><span>Xarajat:</span><strong id="erExpStat" style="color:#e11d48;">0</strong></div>
+            <div class="p-row" style="border-top:1px solid #bfdbfe;padding-top:3px;margin-top:4px;"><span>Qoldiq:</span><strong id="erBalStat">0</strong></div>
+          </div>
+          <div class="person-box xotin">
+            <h4 style="color:#047857;">👩 Xotin</h4>
+            <div class="p-row"><span>Daromad:</span><strong id="xotinIncStat" style="color:#059669;">0</strong></div>
+            <div class="p-row"><span>Xarajat:</span><strong id="xotinExpStat" style="color:#e11d48;">0</strong></div>
+            <div class="p-row" style="border-top:1px solid #a7f3d0;padding-top:3px;margin-top:4px;"><span>Qoldiq:</span><strong id="xotinBalStat">0</strong></div>
+          </div>
+        </div>
+        <div style="background:#f8fafc;padding:9px 12px;border-radius:11px;margin-top:8px;display:flex;justify-content:space-between;font-size:12px;">
+          <span>Umumiy oilaviy sof qoldiq:</span>
+          <strong id="familyTotalBal" style="font-size:14px;">0 so'm</strong>
+        </div>
+      </div>
+
+      <div class="seg-bar">
+        <button type="button" id="segExpBtn" onclick="switchFamilyMode('expense')" class="seg-btn active">💸 Xarajat kiritish</button>
+        <button type="button" id="segIncBtn" onclick="switchFamilyMode('income')" class="seg-btn">💰 Daromad kiritish</button>
+      </div>
+
+      <div id="expenseFormCard" class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13px;">Xarajat (<span class="who-label" style="color:#2563eb;">Er</span>)</strong>
+          <button type="button" onclick="openAddCategoryModal()" style="background:none;color:#2563eb;font-size:12px;font-weight:700;">+ Bo'lim qo'shish</button>
+        </div>
+        <div id="mainCatButtons" class="chip-wrap"></div>
+        <div id="subCatBox" class="sub-box hidden">
+          <small style="font-weight:700;color:#64748b;">Yo'nalishni tanlang:</small>
+          <div id="subCatButtons" class="chip-wrap" style="margin-bottom:0;"></div>
+        </div>
+        <div class="two-col">
+          <input id="expAmount" type="number" inputmode="numeric" placeholder="Xarajat summasi" style="font-weight:700;" />
+          <input id="expNote" type="text" placeholder="Izoh (ixtiyoriy)" />
+        </div>
+        <button type="button" onclick="saveExpense()" class="btn-dark">💸 Xarajatni saqlash</button>
+      </div>
+
+      <div id="incomeFormCard" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13px;">Daromad (<span class="who-label" style="color:#059669;">Er</span>)</strong>
+          <button type="button" onclick="openAddIncomeSourceModal()" style="background:none;color:#059669;font-size:12px;font-weight:700;">+ Manba qo'shish</button>
+        </div>
+        <div id="incomeSourceButtons" class="chip-wrap"></div>
+        <div class="two-col">
+          <input id="incAmount" type="number" inputmode="numeric" placeholder="Daromad summasi" style="font-weight:700;" />
+          <input id="incNote" type="text" placeholder="Izoh (ixtiyoriy)" />
+        </div>
+        <button type="button" onclick="saveIncome()" class="btn-green" style="width:100%;">💰 Daromadni saqlash</button>
+      </div>
+
+      <div class="card">
+        <small style="font-weight:700;color:#64748b;">Farzandlar uchun xarajat (shu oyda):</small>
+        <div class="exp-summary">
+          <div class="exp-pill" style="background:#fffbeb;"><small>Temur</small><strong id="kidTemurTotal">0</strong></div>
+          <div class="exp-pill" style="background:#fdf2f8;"><small>E'zoza</small><strong id="kidEzozaTotal">0</strong></div>
+          <div class="exp-pill" style="background:#faf5ff;"><small>Mehribon</small><strong id="kidMehribonTotal">0</strong></div>
+        </div>
+      </div>
+
+      <div id="familyHistoryList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </main>
+
+    <main id="tabChat" class="section hidden">
+      <div class="card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:14px;">💬 Oilaviy Xabarlar (Real vaqt)</strong>
+          <div style="font-size:11px;color:#64748b;">Ikki telefon o'rtasida jonli xabar almashish</div>
+        </div>
+        <button type="button" onclick="clearChat()" class="chip" style="padding:4px 9px;font-size:11px;color:#e11d48;">Tozalash</button>
+      </div>
+
+      <div id="chatMessagesBox" class="chat-box"></div>
+
+      <div class="quick-chips">
+        <button type="button" onclick="sendQuickMsg('🛒 Non va sut olib keling')" class="chip">🛒 Non va sut</button>
+        <button type="button" onclick="sendQuickMsg('✅ Manzilga yetib keldim')" class="chip">✅ Yetib keldim</button>
+        <button type="button" onclick="sendQuickMsg('🏠 Uyga qaytyapman')" class="chip">🏠 Qaytyapman</button>
+        <button type="button" onclick="sendQuickMsg('💰 Pul tashlab bering')" class="chip">💰 Pul kerak</button>
+      </div>
+
+      <div class="chat-input-bar">
+        <input id="chatInput" type="text" placeholder="Xabar yozing..." onkeypress="if(event.key==='Enter') sendChatMsg()" />
+        <button type="button" onclick="sendChatMsg()" class="btn-primary" style="padding:0 18px;">➤</button>
+      </div>
+    </main>
+
+    <nav id="bottomNav" class="bottom-nav">
+      <button type="button" onclick="switchTab('work')" id="navBtnWork" class="nav-btn active">
+        <span style="font-size:20px;">🚚</span><span>Labo &amp; Usta</span>
+      </button>
+      <button type="button" onclick="switchTab('family')" id="navBtnFamily" class="nav-btn">
+        <span style="font-size:20px;">🏡</span><span>Byudjet</span>
+      </button>
+      <button type="button" onclick="switchTab('chat')" id="navBtnChat" class="nav-btn">
+        <span style="font-size:20px;">💬</span><span>Xabarlar</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="orderModal" class="modal hidden">
+    <div class="modal-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="orderModalTitle" style="font-size:17px;">Yangi Buyurtma</strong>
+        <button type="button" onclick="closeOrderModal()" style="background:none;font-size:20px;color:#64748b;">✕</button>
+      </div>
+      <input type="hidden" id="editOrderId" />
+      <div><span class="field-lbl">Savdogar ismi (ixtiyoriy)</span><input id="ordMerchantName" type="text" placeholder="Sardor aka / Mebel sexi" /></div>
+      <div><span class="field-lbl">Mijoz telefon raqami</span><input id="ordPhone" type="tel" placeholder="+998 90 123 45 67" /></div>
+      <div><span class="field-lbl">Manzil yoki Koordinata (Yandex uchun)</span><input id="ordAddress" type="text" placeholder="Toshkent, Yunusobod 14-kvartal" /></div>
+      <div class="two-col" style="margin-bottom:0;">
+        <div><span class="field-lbl">Tovar narxi (Savdogarga)</span><input id="ordProductPrice" type="number" inputmode="numeric" placeholder="0" /></div>
+        <div><span class="field-lbl">Yo'lkira narxi</span><input id="ordDeliveryPrice" type="number" inputmode="numeric" placeholder="0" /></div>
+      </div>
+      <div>
+        <span class="field-lbl">Yo'lkirani kim to'laydi?</span>
+        <div class="two-col" style="margin-bottom:0;">
+          <button type="button" id="payerClientBtn" onclick="setPayer('client')" class="chip active">Mijoz to'laydi</button>
+          <button type="button" id="payerMerchantBtn" onclick="setPayer('merchant')" class="chip">Savdogar to'laydi</button>
+        </div>
+      </div>
+      <div id="merchantPayStatusBox" class="hidden">
+        <span class="field-lbl">Savdogar yo'lkirani to'ladimi?</span>
+        <div class="two-col" style="margin-bottom:0;">
+          <button type="button" id="mPaidYesBtn" onclick="setMerchantPaid(true)" class="chip inc-active">Ha, to'ladi ✓</button>
+          <button type="button" id="mPaidNoBtn" onclick="setMerchantPaid(false)" class="chip">Qarzga (to'lamadi) ⏳</button>
+        </div>
+      </div>
+      <div class="two-col" style="margin-bottom:0;">
+        <div><span class="field-lbl">Mijoz qancha berdi?</span><input id="ordPaidAmount" type="number" inputmode="numeric" placeholder="0" /></div>
+        <div style="display:flex;align-items:flex-end;">
+          <button type="button" onclick="fillFullPaid()" class="chip" style="width:100%;background:#ecfdf5;color:#047857;padding:10px;">To'liq to'ladi ✓</button>
+        </div>
+      </div>
+      <div><span class="field-lbl">Qo'shimcha izoh</span><input id="ordNote" type="text" placeholder="Yuk turi yoki eslatma..." /></div>
+      <button type="button" onclick="saveOrder()" class="btn-primary" style="width:100%;margin-top:4px;">Saqlash</button>
+    </div>
+  </div>
+
+  <div id="serviceModal" class="modal hidden">
+    <div class="modal-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="serviceModalTitle" style="font-size:17px;">Usta / Santexnika Xizmati</strong>
+        <button type="button" onclick="closeServiceModal()" style="background:none;font-size:20px;color:#64748b;">✕</button>
+      </div>
+      <input type="hidden" id="editServiceId" />
+      <div>
+        <span class="field-lbl">Xizmat turi</span>
+        <div class="two-col" style="margin-bottom:0;">
+          <button type="button" id="srvTypeSantexBtn" onclick="setServiceType('Santexnika')" class="chip active">🚰 Santexnika</button>
+          <button type="button" id="srvTypeUstaBtn" onclick="setServiceType('Usta xizmati')" class="chip">🔧 Usta xizmati</button>
+        </div>
+      </div>
+      <div><span class="field-lbl">Mijoz telefon raqami (ixtiyoriy)</span><input id="srvPhone" type="tel" placeholder="+998 90 123 45 67" /></div>
+      <div><span class="field-lbl">Manzil (ixtiyoriy)</span><input id="srvAddress" type="text" placeholder="Manzil yoki mo'ljal" /></div>
+      <div><span class="field-lbl">Xizmat haqi (sof foyda, so'm)</span><input id="srvAmount" type="number" inputmode="numeric" placeholder="0" style="font-weight:700;" /></div>
+      <div><span class="field-lbl">Qanday ish bajarildi?</span><input id="srvNote" type="text" placeholder="Kran almashtirish, ariston..." /></div>
+      <button type="button" onclick="saveService()" class="btn-amber" style="width:100%;margin-top:4px;">Saqlash</button>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:17px;">Sozlamalar va Zaxira</strong>
+        <button type="button" onclick="closeSettingsModal()" style="background:none;font-size:20px;color:#64748b;">✕</button>
+      </div>
+      <div id="pinChangeSection">
+        <span class="field-lbl">Er bo'limi PIN-kodini yoqish/o'chirish</span>
+        <div style="display:flex;gap:8px;">
+          <input id="newPinInput" type="password" maxlength="4" inputmode="numeric" placeholder="4 raqam" />
+          <button type="button" onclick="changePin()" class="btn-dark" style="width:auto;padding:0 14px;">Yoqish</button>
+          <button type="button" onclick="disablePin()" class="chip" style="background:#ffe4e6;color:#e11d48;border:none;padding:0 12px;">O'chirish</button>
+        </div>
+      </div>
+      <div>
+        <span class="field-lbl">Zaxira nusxa (Backup)</span>
+        <button type="button" onclick="exportBackup()" class="btn-green" style="width:100%;margin-bottom:8px;">📥 Ma'lumotlarni yuklab olish</button>
+        <label class="chip" style="display:block;text-align:center;padding:11px;cursor:pointer;">
+          📤 Zaxira fayldan tiklash
+          <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Compat versiya - barcha brauzerlarda to'g'ridan-to'g'ri ishlaydi) -->
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
+
+  <script>
+    var firebaseConfig = {
+      apiKey: "AIzaSyCvBIqeetfgg9A1lJG8rSTVY2SKz4hCOPk",
+      authDomain: "firebaseapp.com",
+      projectId: "oilaviy-app",
+      storageBucket: "oilaviy-app.firebasestorage.app",
+      messagingSenderId: "589825446379",
+      appId: "1:589825446379:web:4d724a3f4c147bccdb89ae"
+    };
+    firebase.initializeApp(firebaseConfig);
+    var db = firebase.firestore();
+
+    var DEFAULT_CATEGORIES = {
+      "Temur": ["Maktab / To'garak", "Kiyim-kechak", "O'quv qurollari", "Shirinlik / Cho'ntak puli"],
+      "E'zoza": ["Maktab / To'garak", "Kiyim-kechak", "O'quv qurollari", "Shirinlik / Cho'ntak puli"],
+      "Mehribon": ["Bog'cha / To'garak", "Kiyim-kechak", "O'yinchoq / Kitob", "Shirinlik"],
+      "Kommunal": ["Gaz", "Elektr energiyasi", "Sovuq suv", "Issiq suv", "Musor (chiqindi)", "Internet / Telefon"],
+      "Mashina / Yo'l": ["Metan / Propan", "Benzin", "Moy almashtirish", "Zapchast / Usta", "Moyka", "Taksi / Yo'lkira"],
+      "Ro'zg'or": ["Oziq-ovqat", "Bozorlik", "Uy-ro'zg'or buyumlari"],
+      "Boshqa xarajatlar": ["Dori-darmon / Shifokor", "To'y-marosim", "Shaxsiy xarajat"]
+    };
+    var DEFAULT_INCOME_SOURCES = ["Labo dostavka", "Usta / Santexnika", "Oylik maosh", "Qo'shimcha daromad", "Sovg'a / Boshqa"];
+
+    var familyRoom = localStorage.getItem('er_xotin_room') || '7788';
+    document.getElementById('familyRoomInput').value = familyRoom;
+
+    var state = null;
+    try { state = JSON.parse(localStorage.getItem('er_xotin_app_data_' + familyRoom)); } catch (e) { state = null; }
+    if (!state) { state = { pin: '', orders: [], services: [], expenses: [], incomes: [], messages: [], categories: DEFAULT_CATEGORIES, incomeSources: DEFAULT_INCOME_SOURCES }; }
+
+    var currentUser = null;
+    var selectedMainCat = "Ro'zg'or";
+    var selectedSubCat = "Oziq-ovqat";
+    var selectedIncomeSource = "Labo dostavka";
+    var currentPayer = "client";
+    var currentMerchantPaid = true;
+    var currentServiceType = "Santexnika";
+    var budgetPeriod = "day";
+    var unsubscribeRoom = null;
+    var isRemoteUpdate = false;
+
+    function saveState() {
+      localStorage.setItem('er_xotin_app_data_' + familyRoom, JSON.stringify(state));
+      if (!isRemoteUpdate && familyRoom) {
+        document.getElementById('syncStatusText').textContent = 'Saqlanmoqda...';
+        db.collection('families').doc(familyRoom).set(state).then(function() {
+          document.getElementById('syncDot').style.background = '#10b981';
+          document.getElementById('syncStatusText').textContent = 'Online';
+        }).catch(function() {
+          document.getElementById('syncDot').style.background = '#f59e0b';
+          document.getElementById('syncStatusText').textContent = 'Offline';
+        });
+      }
+    }
+
+    function connectToCloudRoom(roomCode) {
+      if (unsubscribeRoom) unsubscribeRoom();
+      unsubscribeRoom = db.collection('families').doc(roomCode).onSnapshot(function(doc) {
+        document.getElementById('syncDot').style.background = '#10b981';
+        document.getElementById('syncStatusText').textContent = 'Online';
+        if (doc.exists) {
+          isRemoteUpdate = true;
+          var remote = doc.data();
+          state = Object.assign({ pin: '', orders: [], services: [], expenses: [], incomes: [], messages: [], categories: DEFAULT_CATEGORIES, incomeSources: DEFAULT_INCOME_SOURCES }, remote);
+          localStorage.setItem('er_xotin_app_data_' + roomCode, JSON.stringify(state));
+          renderAll();
+          isRemoteUpdate = false;
+        } else {
+          saveState();
+        }
+      }, function() {
+        document.getElementById('syncDot').style.background = '#ef4444';
+        document.getElementById('syncStatusText').textContent = 'Ulanish xatosi';
+      });
+    }
+
+    function formatSum(num) { return Number(num || 0).toLocaleString('uz-UZ') + " so'm"; }
+    function getSelDate() { return document.getElementById('selectedDate').value; }
+
+    function setToday() {
+      var today = new Date().toISOString().split('T')[0];
+      document.getElementById('selectedDate').value = today;
+      renderAll();
+    }
+
+    function selectUser(user) {
+      var code = document.getElementById('familyRoomInput').value.trim();
+      if (!code) return alert("Iltimos, Oila kodini kiriting (masalan: 7788)!");
+      familyRoom = code;
+      localStorage.setItem('er_xotin_room', familyRoom);
+
+      try {
+        var cached = JSON.parse(localStorage.getItem('er_xotin_app_data_' + familyRoom));
+        if (cached) state = cached;
+      } catch (e) {}
+
+      if (user === 'Er' && state.pin && state.pin.length === 4) {
+        document.getElementById('pinBox').classList.remove('hidden');
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinInput').focus();
+      } else { enterApp(user); }
+    }
+
+    function cancelPin() { document.getElementById('pinBox').classList.add('hidden'); document.getElementById('pinError').classList.add('hidden'); }
+
+    function verifyPin() {
+      if (document.getElementById('pinInput').value === state.pin) {
+        document.getElementById('pinError').classList.add('hidden');
+        enterApp('Er');
+      } else { document.getElementById('pinError').classList.remove('hidden'); }
+    }
+
+    function enterApp(user) {
+      currentUser = user;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('activeUserBadge').textContent = user;
+      document.getElementById('activeRoomLabel').textContent = familyRoom;
+
+      var whoLabels = document.querySelectorAll('.who-label');
+      for (var i = 0; i < whoLabels.length; i++) { whoLabels[i].textContent = user; }
+
+      var nav = document.getElementById('bottomNav');
+      if (user === 'Er') {
+        document.getElementById('roleBadge').textContent = 'Ish + Oilaviy';
+        document.getElementById('navBtnWork').classList.remove('hidden');
+        nav.classList.remove('two-tabs');
+        document.getElementById('pinChangeSection').classList.remove('hidden');
+        switchTab('work');
+      } else {
+        document.getElementById('roleBadge').textContent = 'Oilaviy byudjet';
+        document.getElementById('navBtnWork').classList.add('hidden');
+        nav.classList.add('two-tabs');
+        document.getElementById('pinChangeSection').classList.add('hidden');
+        switchTab('family');
+      }
+      setToday();
+      connectToCloudRoom(familyRoom);
+    }
+
+    function logout() {
+      if (unsubscribeRoom) unsubscribeRoom();
+      currentUser = null;
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      cancelPin();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabWork').classList.toggle('hidden', tab !== 'work');
+      document.getElementById('tabFamily').classList.toggle('hidden', tab !== 'family');
+      document.getElementById('tabChat').classList.toggle('hidden', tab !== 'chat');
+      document.getElementById('dateBarWrap').classList.toggle('hidden', tab === 'chat');
+
+      document.getElementById('navBtnWork').classList.toggle('active', tab === 'work');
+      document.getElementById('navBtnFamily').classList.toggle('active', tab === 'family');
+      document.getElementById('navBtnChat').classList.toggle('active', tab === 'chat');
+      renderAll();
+    }
+
+    function switchWorkSub(sub) {
+      document.getElementById('workLaboPane').classList.toggle('hidden', sub !== 'labo');
+      document.getElementById('workDebtPane').classList.toggle('hidden', sub !== 'debt');
+      document.getElementById('workServicePane').classList.toggle('hidden', sub !== 'service');
+      document.getElementById('segLaboBtn').classList.toggle('active', sub === 'labo');
+      document.getElementById('segDebtBtn').classList.toggle('active', sub === 'debt');
+      document.getElementById('segServiceBtn').classList.toggle('active', sub === 'service');
+    }
+
+    function switchFamilyMode(mode) {
+      document.getElementById('expenseFormCard').classList.toggle('hidden', mode !== 'expense');
+      document.getElementById('incomeFormCard').classList.toggle('hidden', mode !== 'income');
+      document.getElementById('segExpBtn').classList.toggle('active', mode === 'expense');
+      document.getElementById('segIncBtn').classList.toggle('active', mode === 'income');
+    }
+
+    function toggleBudgetPeriod() {
+      budgetPeriod = budgetPeriod === 'day' ? 'month' : 'day';
+      document.getElementById('budgetPeriodLabel').textContent = budgetPeriod === 'day' ? 'Bugun' : 'Shu oy';
+      document.getElementById('periodToggleBtn').textContent = budgetPeriod === 'day' ? "Oylikni ko'rish ↻" : "Kunlikni ko'rish ↻";
+      renderFamily();
+    }
+
+    // --- YANDEX NAVIGATOR VA YANDEX MAPS ---
+    function openSingleYandex(address) {
+      if (!address) return;
+      var yandexNavUrl = "yandexnavi://map_search?text=" + encodeURIComponent(address);
+      var yandexWebFallback = "https://yandex.uz" + encodeURIComponent(address);
+      window.location.href = yandexNavUrl;
+      setTimeout(function() {
+        window.open(yandexWebFallback, '_blank');
+      }, 900);
+    }
+
+    function openYandexMultiRoute() {
+      var date = getSelDate();
+      var dayOrders = state.orders.filter(function(o) { return o.date === date && o.address && o.address.trim() !== ''; });
+      if (dayOrders.length === 0) {
+        alert("Bu sana uchun manzilli buyurtmalar topilmadi!");
+        return;
+      }
+      var activeOrders = dayOrders.filter(function(o) { return !o.done; });
+      var targetList = activeOrders.length > 0 ? activeOrders : dayOrders;
+
+      if (targetList.length === 1) {
+        openSingleYandex(targetList[0].address);
+        return;
+      }
+
+      var points = targetList.map(function(o) { return encodeURIComponent(o.address); }).join('~');
+      var yandexRouteUrl = "https://yandex.uz" + points + "&rtt=auto";
+      window.open(yandexRouteUrl, '_blank');
+    }
+
+    // --- BUYURTMALAR (LABO) ---
+    function openOrderModal(id) {
+      document.getElementById('orderModal').classList.remove('hidden');
+      if (id) {
+        var o = state.orders.find(function(x) { return x.id === id; });
+        document.getElementById('orderModalTitle').textContent = 'Buyurtmani tahrirlash';
+        document.getElementById('editOrderId').value = o.id;
+        document.getElementById('ordMerchantName').value = o.merchant || '';
+        document.getElementById('ordPhone').value = o.phone || '';
+        document.getElementById('ordAddress').value = o.address || '';
+        document.getElementById('ordProductPrice').value = o.productPrice || '';
+        document.getElementById('ordDeliveryPrice').value = o.deliveryPrice || '';
+        document.getElementById('ordPaidAmount').value = o.paidAmount || '';
+        document.getElementById('ordNote').value = o.note || '';
+        setPayer(o.payer || 'client');
+        setMerchantPaid(o.merchantPaid !== false);
+      } else {
+        document.getElementById('orderModalTitle').textContent = 'Yangi Buyurtma';
+        document.getElementById('editOrderId').value = '';
+        document.getElementById('ordMerchantName').value = '';
+        document.getElementById('ordPhone').value = '';
+        document.getElementById('ordAddress').value = '';
+        document.getElementById('ordProductPrice').value = '';
+        document.getElementById('ordDeliveryPrice').value = '';
+        document.getElementById('ordPaidAmount').value = '';
+        document.getElementById('ordNote').value = '';
+        setPayer('client');
+        setMerchantPaid(true);
+      }
+    }
+    function closeOrderModal() { document.getElementById('orderModal').classList.add('hidden'); }
+
+    function setPayer(p) {
+      currentPayer = p;
+      document.getElementById('payerClientBtn').classList.toggle('active', p === 'client');
+      document.getElementById('payerMerchantBtn').classList.toggle('active', p === 'merchant');
+      document.getElementById('merchantPayStatusBox').classList.toggle('hidden', p !== 'merchant');
+    }
+    function setMerchantPaid(paid) {
+      currentMerchantPaid = paid;
+      document.getElementById('mPaidYesBtn').classList.toggle('inc-active', paid);
+      document.getElementById('mPaidNoBtn').classList.toggle('active', !paid);
+    }
+    function fillFullPaid() {
+      var p = Number(document.getElementById('ordProductPrice').value || 0);
+      var d = Number(document.getElementById('ordDeliveryPrice').value || 0);
+      document.getElementById('ordPaidAmount').value = currentPayer === 'client' ? (p + d) : p;
+    }
+
+    function saveOrder() {
+      var id = document.getElementById('editOrderId').value;
+      var data = {
+        id: id ? Number(id) : Date.now(),
+        date: getSelDate(),
+        merchant: document.getElementById('ordMerchantName').value.trim(),
+        phone: document.getElementById('ordPhone').value.trim(),
+        address: document.getElementById('ordAddress').value.trim(),
+        productPrice: Number(document.getElementById('ordProductPrice').value || 0),
+        deliveryPrice: Number(document.getElementById('ordDeliveryPrice').value || 0),
+        payer: currentPayer,
+        merchantPaid: currentPayer === 'merchant' ? currentMerchantPaid : true,
+        paidAmount: Number(document.getElementById('ordPaidAmount').value || 0),
+        note: document.getElementById('ordNote').value.trim(),
+        done: false
+      };
+      if (id) {
+        var idx = state.orders.findIndex(function(x) { return x.id === Number(id); });
+        if (idx > -1) { data.done = state.orders[idx].done; state.orders[idx] = data; }
+      } else {
+        state.orders.push(data);
+      }
+      saveState(); closeOrderModal(); renderAll();
+    }
+
+    function toggleOrderDone(id) {
+      var o = state.orders.find(function(x) { return x.id === id; });
+      if (o) { o.done = !o.done; saveState(); renderAll(); }
+    }
+    function deleteOrder(id) {
+      if (confirm("Buyurtmani o'chirasizmi?")) {
+        state.orders = state.orders.filter(function(x) { return x.id !== id; });
+        saveState(); renderAll();
+      }
+    }
+    function moveOrder(id, dir) {
+      var date = getSelDate();
+      var indices = [];
+      state.orders.forEach(function(o, i) { if (o.date === date) indices.push(i); });
+      var pos = indices.findIndex(function(idx) { return state.orders[idx].id === id; });
+      if (pos + dir < 0 || pos + dir >= indices.length) return;
+      var temp = state.orders[indices[pos]];
+      state.orders[indices[pos]] = state.orders[indices[pos + dir]];
+      state.orders[indices[pos + dir]] = temp;
+      saveState(); renderAll();
+    }
+    function markDebtPaid(id) {
+      var o = state.orders.find(function(x) { return x.id === id; });
+      if (o) { o.merchantPaid = true; saveState(); renderAll(); }
+    }
+
+    // --- USTA / SANTEXNIKA ---
+    function openServiceModal(id) {
+      document.getElementById('serviceModal').classList.remove('hidden');
+      if (id) {
+        var s = state.services.find(function(x) { return x.id === id; });
+        document.getElementById('serviceModalTitle').textContent = 'Xizmatni tahrirlash';
+        document.getElementById('editServiceId').value = s.id;
+        setServiceType(s.type || 'Santexnika');
+        document.getElementById('srvPhone').value = s.phone || '';
+        document.getElementById('srvAddress').value = s.address || '';
+        document.getElementById('srvAmount').value = s.amount || '';
+        document.getElementById('srvNote').value = s.note || '';
+      } else {
+        document.getElementById('serviceModalTitle').textContent = 'Usta / Santexnika Xizmati';
+        document.getElementById('editServiceId').value = '';
+        setServiceType('Santexnika');
+        document.getElementById('srvPhone').value = '';
+        document.getElementById('srvAddress').value = '';
+        document.getElementById('srvAmount').value = '';
+        document.getElementById('srvNote').value = '';
+      }
+    }
+    function closeServiceModal() { document.getElementById('serviceModal').classList.add('hidden'); }
+    function setServiceType(t) {
+      currentServiceType = t;
+      document.getElementById('srvTypeSantexBtn').classList.toggle('active', t === 'Santexnika');
+      document.getElementById('srvTypeUstaBtn').classList.toggle('active', t === 'Usta xizmati');
+    }
+    function saveService() {
+      var id = document.getElementById('editServiceId').value;
+      var data = {
+        id: id ? Number(id) : Date.now(),
+        date: getSelDate(),
+        type: currentServiceType,
+        phone: document.getElementById('srvPhone').value.trim(),
+        address: document.getElementById('srvAddress').value.trim(),
+        amount: Number(document.getElementById('srvAmount').value || 0),
+        note: document.getElementById('srvNote').value.trim()
+      };
+      if (id) {
+        var idx = state.services.findIndex(function(x) { return x.id === Number(id); });
+        if (idx > -1) state.services[idx] = data;
+      } else { state.services.push(data); }
+      saveState(); closeServiceModal(); renderAll();
+    }
+    function deleteService(id) {
+      if (confirm("Xizmatni o'chirasizmi?")) {
+        state.services = state.services.filter(function(x) { return x.id !== id; });
+        saveState(); renderAll();
+      }
+    }
+
+    // --- OILAVIY BYUDJET ---
+    function renderCategoryChips() {
+      var mainWrap = document.getElementById('mainCatButtons');
+      mainWrap.innerHTML = '';
+      Object.keys(state.categories).forEach(function(cat) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip' + (selectedMainCat === cat ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = function() {
+          selectedMainCat = cat;
+          var subs = state.categories[cat] || [];
+          selectedSubCat = subs[0] || '';
+          renderCategoryChips();
+        };
+        mainWrap.appendChild(btn);
+      });
+
+      var subs = state.categories[selectedMainCat] || [];
+      var subBox = document.getElementById('subCatBox');
+      var subWrap = document.getElementById('subCatButtons');
+      if (subs.length > 0) {
+        subBox.classList.remove('hidden');
+        subWrap.innerHTML = '';
+        subs.forEach(function(sc) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className
