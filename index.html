@@ -108,12 +108,10 @@
       <div class="logo-icon">📒</div>
       <h1 style="font-size:22px;font-weight:800;">Er &amp; Xotin — Oilaviy Ilova</h1>
       <p style="color:#94a3b8;font-size:13px;margin-top:4px;">Ikkala telefonda ham bir xil Oila kodini yozing</p>
-
       <div class="family-code-box">
-        <label for="familyRoomInput">🔑 OILA KODI (Masalan: 7788 yoki telefon raqam)</label>
+        <label for="familyRoomInput">🔑 OILA KODI (Masalan: 7788)</label>
         <input id="familyRoomInput" type="text" placeholder="7788" value="7788" />
       </div>
-
       <div class="user-grid">
         <button type="button" onclick="selectUser('Er')" class="user-card">
           <span class="emo">🚚</span><strong>Er</strong><small>Ish + Byudjet + Chat</small>
@@ -122,7 +120,6 @@
           <span class="emo">🏡</span><strong>Xotin</strong><small style="color:#6ee7b7;">Byudjet + Chat</small>
         </button>
       </div>
-
       <div id="pinBox" class="pin-panel hidden">
         <p style="font-size:13px;color:#cbd5e1;">PIN-kodni kiriting</p>
         <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="pin-input" />
@@ -145,7 +142,7 @@
         </div>
       </div>
       <div style="display:flex;gap:6px;">
-        <button type="button" onclick="syncNow()" class="hdr-btn" title="Yangilash">🔄</button>
+        <button type="button" onclick="syncNow()" class="hdr-btn">🔄</button>
         <button type="button" onclick="openSettingsModal()" class="hdr-btn">⚙️</button>
         <button type="button" onclick="logout()" class="hdr-btn">Chiqish</button>
       </div>
@@ -199,12 +196,10 @@
           <button type="button" onclick="openOrderModal()" class="btn-primary">➕ Buyurtma qo'shish</button>
           <button type="button" onclick="openYandexMultiRoute()" class="btn-amber">🧭 Yandex Navigator</button>
         </div>
-
         <div class="progress-strip">
           <span style="color:#475569;">Kunlik zakazlar holati:</span>
           <span id="dailyProgressText" style="color:#059669;">✅ 0 ta bajarildi (Jami: 0 ta)</span>
         </div>
-
         <div id="ordersList" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
 
@@ -261,7 +256,7 @@
       <div id="expenseFormCard" class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <strong style="font-size:13px;">Xarajat (<span class="who-label" style="color:#2563eb;">Er</span>)</strong>
-          <button type="button" onclick="openAddCategoryModal()" style="background:none;color:#2563eb;font-size:12px;font-weight:700;">+ Bo'lim qo'shish</button>
+          <button type="button" onclick="addCategory()" style="background:none;color:#2563eb;font-size:12px;font-weight:700;">+ Bo'lim qo'shish</button>
         </div>
         <div id="mainCatButtons" class="chip-wrap"></div>
         <div id="subCatBox" class="sub-box hidden">
@@ -278,7 +273,7 @@
       <div id="incomeFormCard" class="card hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <strong style="font-size:13px;">Daromad (<span class="who-label" style="color:#059669;">Er</span>)</strong>
-          <button type="button" onclick="openAddIncomeSourceModal()" style="background:none;color:#059669;font-size:12px;font-weight:700;">+ Manba qo'shish</button>
+          <button type="button" onclick="addIncomeSrc()" style="background:none;color:#059669;font-size:12px;font-weight:700;">+ Manba qo'shish</button>
         </div>
         <div id="incomeSourceButtons" class="chip-wrap"></div>
         <div class="two-col">
@@ -308,16 +303,13 @@
         </div>
         <button type="button" onclick="clearChat()" class="chip" style="padding:4px 9px;font-size:11px;color:#e11d48;">Tozalash</button>
       </div>
-
       <div id="chatMessagesBox" class="chat-box"></div>
-
       <div class="quick-chips">
         <button type="button" onclick="sendQuickMsg('🛒 Non va sut olib keling')" class="chip">🛒 Non va sut</button>
         <button type="button" onclick="sendQuickMsg('✅ Manzilga yetib keldim')" class="chip">✅ Yetib keldim</button>
         <button type="button" onclick="sendQuickMsg('🏠 Uyga qaytyapman')" class="chip">🏠 Qaytyapman</button>
         <button type="button" onclick="sendQuickMsg('💰 Pul tashlab bering')" class="chip">💰 Pul kerak</button>
       </div>
-
       <div class="chat-input-bar">
         <input id="chatInput" type="text" placeholder="Xabar yozing..." onkeypress="if(event.key==='Enter') sendChatMsg()" />
         <button type="button" onclick="sendChatMsg()" class="btn-primary" style="padding:0 18px;">➤</button>
@@ -344,11 +336,11 @@
         <button type="button" onclick="closeOrderModal()" style="background:none;font-size:20px;color:#64748b;">✕</button>
       </div>
       <input type="hidden" id="editOrderId" />
-      <div><span class="field-lbl">Savdogar ismi (ixtiyoriy)</span><input id="ordMerchantName" type="text" placeholder="Sardor aka / Mebel sexi" /></div>
-      <div><span class="field-lbl">Mijoz telefon raqami</span><input id="ordPhone" type="tel" placeholder="+998 90 123 45 67" /></div>
-      <div><span class="field-lbl">Manzil yoki Koordinata (Yandex uchun)</span><input id="ordAddress" type="text" placeholder="Toshkent, Yunusobod 14-kvartal" /></div>
+      <div><span class="field-lbl">Savdogar ismi</span><input id="ordMerchantName" type="text" placeholder="Sardor aka" /></div>
+      <div><span class="field-lbl">Mijoz telefoni</span><input id="ordPhone" type="tel" placeholder="+998 90 123 45 67" /></div>
+      <div><span class="field-lbl">Manzil (Yandex uchun)</span><input id="ordAddress" type="text" placeholder="Toshkent, Yunusobod 14" /></div>
       <div class="two-col" style="margin-bottom:0;">
-        <div><span class="field-lbl">Tovar narxi (Savdogarga)</span><input id="ordProductPrice" type="number" inputmode="numeric" placeholder="0" /></div>
+        <div><span class="field-lbl">Tovar narxi</span><input id="ordProductPrice" type="number" inputmode="numeric" placeholder="0" /></div>
         <div><span class="field-lbl">Yo'lkira narxi</span><input id="ordDeliveryPrice" type="number" inputmode="numeric" placeholder="0" /></div>
       </div>
       <div>
@@ -359,10 +351,10 @@
         </div>
       </div>
       <div id="merchantPayStatusBox" class="hidden">
-        <span class="field-lbl">Savdogar yo'lkirani to'ladimi?</span>
+        <span class="field-lbl">Savdogar to'ladimi?</span>
         <div class="two-col" style="margin-bottom:0;">
           <button type="button" id="mPaidYesBtn" onclick="setMerchantPaid(true)" class="chip inc-active">Ha, to'ladi ✓</button>
-          <button type="button" id="mPaidNoBtn" onclick="setMerchantPaid(false)" class="chip">Qarzga (to'lamadi) ⏳</button>
+          <button type="button" id="mPaidNoBtn" onclick="setMerchantPaid(false)" class="chip">Qarzga ⏳</button>
         </div>
       </div>
       <div class="two-col" style="margin-bottom:0;">
@@ -371,7 +363,7 @@
           <button type="button" onclick="fillFullPaid()" class="chip" style="width:100%;background:#ecfdf5;color:#047857;padding:10px;">To'liq to'ladi ✓</button>
         </div>
       </div>
-      <div><span class="field-lbl">Qo'shimcha izoh</span><input id="ordNote" type="text" placeholder="Yuk turi yoki eslatma..." /></div>
+      <div><span class="field-lbl">Izoh</span><input id="ordNote" type="text" placeholder="Yuk turi..." /></div>
       <button type="button" onclick="saveOrder()" class="btn-primary" style="width:100%;margin-top:4px;">Saqlash</button>
     </div>
   </div>
@@ -390,10 +382,10 @@
           <button type="button" id="srvTypeUstaBtn" onclick="setServiceType('Usta xizmati')" class="chip">🔧 Usta xizmati</button>
         </div>
       </div>
-      <div><span class="field-lbl">Mijoz telefon raqami (ixtiyoriy)</span><input id="srvPhone" type="tel" placeholder="+998 90 123 45 67" /></div>
-      <div><span class="field-lbl">Manzil (ixtiyoriy)</span><input id="srvAddress" type="text" placeholder="Manzil yoki mo'ljal" /></div>
-      <div><span class="field-lbl">Xizmat haqi (sof foyda, so'm)</span><input id="srvAmount" type="number" inputmode="numeric" placeholder="0" style="font-weight:700;" /></div>
-      <div><span class="field-lbl">Qanday ish bajarildi?</span><input id="srvNote" type="text" placeholder="Kran almashtirish, ariston..." /></div>
+      <div><span class="field-lbl">Mijoz telefoni</span><input id="srvPhone" type="tel" placeholder="+998 90 123 45 67" /></div>
+      <div><span class="field-lbl">Manzil</span><input id="srvAddress" type="text" placeholder="Manzil" /></div>
+      <div><span class="field-lbl">Xizmat haqi (so'm)</span><input id="srvAmount" type="number" inputmode="numeric" placeholder="0" style="font-weight:700;" /></div>
+      <div><span class="field-lbl">Qanday ish bajarildi?</span><input id="srvNote" type="text" placeholder="Kran, ariston..." /></div>
       <button type="button" onclick="saveService()" class="btn-amber" style="width:100%;margin-top:4px;">Saqlash</button>
     </div>
   </div>
@@ -461,20 +453,14 @@
       localStorage.setItem('er_xotin_app_data_' + familyRoom, jsonStr);
       lastSyncedJson = jsonStr;
       if (!familyRoom) return;
-
       document.getElementById('syncStatusText').textContent = 'Saqlanmoqda...';
       fetch(API_BASE + encodeURIComponent(familyRoom), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fields: { payload: { stringValue: jsonStr } } })
       }).then(function(res) {
-        if (res.ok) {
-          document.getElementById('syncDot').style.background = '#10b981';
-          document.getElementById('syncStatusText').textContent = 'Online';
-        } else {
-          document.getElementById('syncDot').style.background = '#f59e0b';
-          document.getElementById('syncStatusText').textContent = 'Offline';
-        }
+        document.getElementById('syncDot').style.background = res.ok ? '#10b981' : '#f59e0b';
+        document.getElementById('syncStatusText').textContent = res.ok ? 'Online' : 'Offline';
       }).catch(function() {
         document.getElementById('syncDot').style.background = '#f59e0b';
         document.getElementById('syncStatusText').textContent = 'Offline';
@@ -497,9 +483,7 @@
               localStorage.setItem('er_xotin_app_data_' + familyRoom, lastSyncedJson);
               renderAll();
             }
-          } else {
-            saveState();
-          }
+          } else { saveState(); }
         })
         .catch(function() {
           document.getElementById('syncDot').style.background = '#f59e0b';
@@ -518,15 +502,13 @@
 
     function selectUser(user) {
       var code = document.getElementById('familyRoomInput').value.trim();
-      if (!code) { alert("Iltimos, Oila kodini kiriting (masalan: 7788)!"); return; }
+      if (!code) { alert("Oila kodini kiriting!"); return; }
       familyRoom = code;
       localStorage.setItem('er_xotin_room', familyRoom);
-
       try {
         var cached = JSON.parse(localStorage.getItem('er_xotin_app_data_' + familyRoom));
         if (cached) state = cached;
       } catch (e) {}
-
       if (user === 'Er' && state.pin && state.pin.length === 4) {
         document.getElementById('pinBox').classList.remove('hidden');
         document.getElementById('pinInput').value = '';
@@ -549,10 +531,8 @@
       document.getElementById('appScreen').classList.remove('hidden');
       document.getElementById('activeUserBadge').textContent = user;
       document.getElementById('activeRoomLabel').textContent = familyRoom;
-
       var whoLabels = document.querySelectorAll('.who-label');
       for (var i = 0; i < whoLabels.length; i++) { whoLabels[i].textContent = user; }
-
       var nav = document.getElementById('bottomNav');
       if (user === 'Er') {
         document.getElementById('roleBadge').textContent = 'Ish + Oilaviy';
@@ -586,7 +566,6 @@
       document.getElementById('tabFamily').classList.toggle('hidden', tab !== 'family');
       document.getElementById('tabChat').classList.toggle('hidden', tab !== 'chat');
       document.getElementById('dateBarWrap').classList.toggle('hidden', tab === 'chat');
-
       document.getElementById('navBtnWork').classList.toggle('active', tab === 'work');
       document.getElementById('navBtnFamily').classList.toggle('active', tab === 'family');
       document.getElementById('navBtnChat').classList.toggle('active', tab === 'chat');
@@ -629,9 +608,7 @@
       if (dayOrders.length === 0) { alert("Bu sana uchun manzilli buyurtmalar topilmadi!"); return; }
       var activeOrders = dayOrders.filter(function(o) { return !o.done; });
       var targetList = activeOrders.length > 0 ? activeOrders : dayOrders;
-
       if (targetList.length === 1) { openSingleYandex(targetList[0].address); return; }
-
       var points = targetList.map(function(o) { return encodeURIComponent(o.address); }).join('~');
       window.open(YANDEX_WEB + "?rtext=~" + points + "&rtt=auto", '_blank');
     }
@@ -703,9 +680,7 @@
       if (id) {
         var idx = state.orders.findIndex(function(x) { return x.id === Number(id); });
         if (idx > -1) { data.done = state.orders[idx].done; state.orders[idx] = data; }
-      } else {
-        state.orders.push(data);
-      }
+      } else { state.orders.push(data); }
       saveState(); closeOrderModal(); renderAll();
     }
 
@@ -802,7 +777,6 @@
         };
         mainWrap.appendChild(btn);
       });
-
       var subs = state.categories[selectedMainCat] || [];
       var subBox = document.getElementById('subCatBox');
       var subWrap = document.getElementById('subCatButtons');
@@ -818,10 +792,34 @@
           subWrap.appendChild(b);
         });
       } else { subBox.classList.add('hidden'); }
-
       var incWrap = document.getElementById('incomeSourceButtons');
       incWrap.innerHTML = '';
       state.incomeSources.forEach(function(src) {
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'chip' + (selectedIncomeSource === src ? ' inc-active' : '');
+        b.textContent = src;
+        b.onclick = function() { selectedIncomeSource = src; renderCategoryChips(); };
+        incWrap.appendChild(b);
+      });
+    }
+
+    function addCategory() {
+      var name = prompt("Yangi xarajat bo'limi:");
+      if (name && name.trim()) {
+        state.categories[name.trim()] = [];
+        selectedMainCat = name.trim();
+        selectedSubCat = '';
+        saveState(); renderCategoryChips();
+      }
+    }
+    function addIncomeSrc() {
+      var name = prompt("Yangi daromad manbasi:");
+      if (name && name.trim()) {
+        state.incomeSources.push(name.trim());
+        selectedIncomeSource = name.trim();
+        saveState(); renderCategoryChips();
+      }
+    }
+    function saveExpense() {
+      var amt = Number(document.
