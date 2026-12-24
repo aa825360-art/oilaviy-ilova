@@ -115,10 +115,10 @@
       </div>
 
       <div class="user-grid">
-        <button type="button" onclick="selectUser('Er')" class="user-card">
+        <button type="button" id="btnLoginEr" class="user-card">
           <span class="emo">🚚</span><strong>Er</strong><small>Ish + Byudjet + Chat</small>
         </button>
-        <button type="button" onclick="selectUser('Xotin')" class="user-card">
+        <button type="button" id="btnLoginXotin" class="user-card">
           <span class="emo">🏡</span><strong>Xotin</strong><small style="color:#6ee7b7;">Byudjet + Chat</small>
         </button>
       </div>
@@ -145,6 +145,7 @@
         </div>
       </div>
       <div style="display:flex;gap:6px;">
+        <button type="button" onclick="syncNow()" class="hdr-btn" title="Yangilash">🔄</button>
         <button type="button" onclick="openSettingsModal()" class="hdr-btn">⚙️</button>
         <button type="button" onclick="logout()" class="hdr-btn">Chiqish</button>
       </div>
@@ -422,27 +423,8 @@
     </div>
   </div>
 
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
-
   <script>
-    var firebaseConfig = {
-      apiKey: "AIzaSyCvBIqeetfgg9A1lJG8rSTVY2SKz4hCOPk",
-      authDomain: "firebaseapp.com",
-      projectId: "oilaviy-app",
-      storageBucket: "oilaviy-app.firebasestorage.app",
-      messagingSenderId: "589825446379",
-      appId: "1:589825446379:web:4d724a3f4c147bccdb89ae"
-    };
-
-    var db = null;
-    try {
-      if (typeof firebase !== 'undefined') {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.firestore();
-      }
-    } catch (err) { console.log(err); }
-
+    var PROJECT_ID = "oilaviy-app";
     var DEFAULT_CATEGORIES = {
       "Temur": ["Maktab / To'garak", "Kiyim-kechak", "O'quv qurollari", "Shirinlik / Cho'ntak puli"],
       "E'zoza": ["Maktab / To'garak", "Kiyim-kechak", "O'quv qurollari", "Shirinlik / Cho'ntak puli"],
@@ -469,47 +451,65 @@
     var currentMerchantPaid = true;
     var currentServiceType = "Santexnika";
     var budgetPeriod = "day";
-    var unsubscribeRoom = null;
-    var isRemoteUpdate = false;
+    var syncTimer = null;
+    var lastSyncedJson = "";
+
+    document.getElementById('btnLoginEr').addEventListener('click', function() { selectUser('Er'); });
+    document.getElementById('btnLoginXotin').addEventListener('click', function() { selectUser('Xotin'); });
+
+    function getFirestoreDocUrl(room) {
+      return ["https:", "", "googleapis.com", "v1", "projects", PROJECT_ID, "databases", "(default)", "documents", "families", encodeURIComponent(room)].join("/");
+    }
 
     function saveState() {
-      localStorage.setItem('er_xotin_app_data_' + familyRoom, JSON.stringify(state));
-      if (!isRemoteUpdate && familyRoom && db) {
-        document.getElementById('syncStatusText').textContent = 'Saqlanmoqda...';
-        db.collection('families').doc(familyRoom).set(state).then(function() {
+      var jsonStr = JSON.stringify(state);
+      localStorage.setItem('er_xotin_app_data_' + familyRoom, jsonStr);
+      lastSyncedJson = jsonStr;
+      if (!familyRoom) return;
+
+      document.getElementById('syncStatusText').textContent = 'Saqlanmoqda...';
+      fetch(getFirestoreDocUrl(familyRoom), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { payload: { stringValue: jsonStr } } })
+      }).then(function(res) {
+        if (res.ok) {
           document.getElementById('syncDot').style.background = '#10b981';
           document.getElementById('syncStatusText').textContent = 'Online';
-        }).catch(function() {
+        } else {
+          document.getElementById('syncDot').style.background = '#f59e0b';
+          document.getElementById('syncStatusText').textContent = 'Offline';
+        }
+      }).catch(function() {
+        document.getElementById('syncDot').style.background = '#f59e0b';
+        document.getElementById('syncStatusText').textContent = 'Offline';
+      });
+    }
+
+    function syncNow() {
+      if (!familyRoom) return;
+      fetch(getFirestoreDocUrl(familyRoom))
+        .then(function(res) { return res.ok ? res.json() : null; })
+        .then(function(data) {
+          document.getElementById('syncDot').style.background = '#10b981';
+          document.getElementById('syncStatusText').textContent = 'Online';
+          if (data && data.fields && data.fields.payload && data.fields.payload.stringValue) {
+            var remoteStr = data.fields.payload.stringValue;
+            if (remoteStr !== lastSyncedJson) {
+              var remote = JSON.parse(remoteStr);
+              state = Object.assign({ pin: '', orders: [], services: [], expenses: [], incomes: [], messages: [], categories: DEFAULT_CATEGORIES, incomeSources: DEFAULT_INCOME_SOURCES }, remote);
+              lastSyncedJson = JSON.stringify(state);
+              localStorage.setItem('er_xotin_app_data_' + familyRoom, lastSyncedJson);
+              renderAll();
+            }
+          } else {
+            saveState();
+          }
+        })
+        .catch(function() {
           document.getElementById('syncDot').style.background = '#f59e0b';
           document.getElementById('syncStatusText').textContent = 'Offline';
         });
-      }
-    }
-
-    function connectToCloudRoom(roomCode) {
-      if (!db) {
-        document.getElementById('syncDot').style.background = '#f59e0b';
-        document.getElementById('syncStatusText').textContent = 'Offline rejim';
-        return;
-      }
-      if (unsubscribeRoom) unsubscribeRoom();
-      unsubscribeRoom = db.collection('families').doc(roomCode).onSnapshot(function(doc) {
-        document.getElementById('syncDot').style.background = '#10b981';
-        document.getElementById('syncStatusText').textContent = 'Online';
-        if (doc.exists) {
-          isRemoteUpdate = true;
-          var remote = doc.data();
-          state = Object.assign({ pin: '', orders: [], services: [], expenses: [], incomes: [], messages: [], categories: DEFAULT_CATEGORIES, incomeSources: DEFAULT_INCOME_SOURCES }, remote);
-          localStorage.setItem('er_xotin_app_data_' + roomCode, JSON.stringify(state));
-          renderAll();
-          isRemoteUpdate = false;
-        } else {
-          saveState();
-        }
-      }, function() {
-        document.getElementById('syncDot').style.background = '#ef4444';
-        document.getElementById('syncStatusText').textContent = 'Ulanish xatosi';
-      });
     }
 
     function formatSum(num) { return Number(num || 0).toLocaleString('uz-UZ') + " so'm"; }
@@ -523,7 +523,7 @@
 
     function selectUser(user) {
       var code = document.getElementById('familyRoomInput').value.trim();
-      if (!code) return alert("Iltimos, Oila kodini kiriting (masalan: 7788)!");
+      if (!code) { alert("Iltimos, Oila kodini kiriting (masalan: 7788)!"); return; }
       familyRoom = code;
       localStorage.setItem('er_xotin_room', familyRoom);
 
@@ -573,11 +573,13 @@
         switchTab('family');
       }
       setToday();
-      connectToCloudRoom(familyRoom);
+      syncNow();
+      if (syncTimer) clearInterval(syncTimer);
+      syncTimer = setInterval(syncNow, 4000);
     }
 
     function logout() {
-      if (unsubscribeRoom) unsubscribeRoom();
+      if (syncTimer) clearInterval(syncTimer);
       currentUser = null;
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
@@ -622,29 +624,23 @@
     function openSingleYandex(address) {
       if (!address) return;
       var q = encodeURIComponent(address);
+      var webUrl = ["https:", "", "yandex.uz", "maps", "?text=" + q].join("/");
       window.location.href = "yandexnavi://map_search?text=" + q;
-      setTimeout(function() {
-        window.open("https://yandex.uz" + q, '_blank');
-      }, 900);
+      setTimeout(function() { window.open(webUrl, '_blank'); }, 900);
     }
 
     function openYandexMultiRoute() {
       var date = getSelDate();
       var dayOrders = state.orders.filter(function(o) { return o.date === date && o.address && o.address.trim() !== ''; });
-      if (dayOrders.length === 0) {
-        alert("Bu sana uchun manzilli buyurtmalar topilmadi!");
-        return;
-      }
+      if (dayOrders.length === 0) { alert("Bu sana uchun manzilli buyurtmalar topilmadi!"); return; }
       var activeOrders = dayOrders.filter(function(o) { return !o.done; });
       var targetList = activeOrders.length > 0 ? activeOrders : dayOrders;
 
-      if (targetList.length === 1) {
-        openSingleYandex(targetList[0].address);
-        return;
-      }
+      if (targetList.length === 1) { openSingleYandex(targetList[0].address); return; }
 
       var points = targetList.map(function(o) { return encodeURIComponent(o.address); }).join('~');
-      window.open("https://yandex.uz" + points + "&rtt=auto", '_blank');
+      var routeUrl = ["https:", "", "yandex.uz", "maps", "?rtext=~" + points + "&rtt=auto"].join("/");
+      window.open(routeUrl, '_blank');
     }
 
     function openOrderModal(id) {
@@ -836,19 +832,4 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'chip' + (selectedIncomeSource === src ? ' inc-active' : '');
-        b.textContent = src;
-        b.onclick = function() { selectedIncomeSource = src; renderCategoryChips(); };
-        incWrap.appendChild(b);
-      });
-    }
-
-    function openAddCategoryModal() {
-      var name = prompt("Yangi xarajat bo'limi nomini kiriting:");
-      if (name && name.trim()) {
-        state.categories[name.trim()] = [];
-        selectedMainCat = name.trim();
-        selectedSubCat = '';
-        saveState(); renderCategoryChips();
-      }
-    }
-    function openAddIncomeSourceModal() {
+        b.text
