@@ -115,10 +115,10 @@
       </div>
 
       <div class="user-grid">
-        <button type="button" id="btnLoginEr" class="user-card">
+        <button type="button" onclick="selectUser('Er')" class="user-card">
           <span class="emo">🚚</span><strong>Er</strong><small>Ish + Byudjet + Chat</small>
         </button>
-        <button type="button" id="btnLoginXotin" class="user-card">
+        <button type="button" onclick="selectUser('Xotin')" class="user-card">
           <span class="emo">🏡</span><strong>Xotin</strong><small style="color:#6ee7b7;">Byudjet + Chat</small>
         </button>
       </div>
@@ -453,9 +453,6 @@
     var budgetPeriod = "day";
     var syncTimer = null;
     var lastSyncedJson = "";
-
-    document.getElementById('btnLoginEr').addEventListener('click', function() { selectUser('Er'); });
-    document.getElementById('btnLoginXotin').addEventListener('click', function() { selectUser('Xotin'); });
 
     function getFirestoreDocUrl(room) {
       return ["https:", "", "googleapis.com", "v1", "projects", PROJECT_ID, "databases", "(default)", "documents", "families", encodeURIComponent(room)].join("/");
@@ -832,4 +829,19 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'chip' + (selectedIncomeSource === src ? ' inc-active' : '');
-        b.text
+        b.textContent = src;
+        b.onclick = function() { selectedIncomeSource = src; renderCategoryChips(); };
+        incWrap.appendChild(b);
+      });
+    }
+
+    function openAddCategoryModal() {
+      var name = prompt("Yangi xarajat bo'limi nomini kiriting:");
+      if (name && name.trim()) {
+        state.categories[name.trim()] = [];
+        selectedMainCat = name.trim();
+        selectedSubCat = '';
+        saveState(); renderCategoryChips();
+      }
+    }
+    function openAddIncomeSource
