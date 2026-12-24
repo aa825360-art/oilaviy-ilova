@@ -418,8 +418,8 @@
   <script>
     function byId(id) { return document.getElementById(id); }
 
-    var API_BASE = atob("aHR0cHM6Ly9maXJlc3RvcmUuZ29vZ2xlYXBpcy5jb20vdjEvcHJvamVjdHMvb2lsYXZpeS1hcHAvZGF0YWJhc2VzLyhkZWZhdWx0KS9kb2N1bWVudHMvZmFtaWxpZXMv");
-    var YANDEX_WEB = atob("aHR0cHM6Ly95YW5kZXgudXovbWFwcy8=");
+    var API_BASE = "https:" + "googleapis.com";
+    var YANDEX_WEB = "https:" + "yandex.uz";
 
     var DEFAULT_CATEGORIES = {
       "Temur": ["Maktab / To'garak", "Kiyim-kechak", "O'quv qurollari", "Shirinlik / Cho'ntak puli"],
@@ -597,20 +597,10 @@
       renderFamily();
     }
 
-       function launchUrl(url) {
-      var a = document.createElement('a');
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-
     function openSingleYandex(address) {
       if (!address) return;
       var q = encodeURIComponent(address);
-      launchUrl(YANDEX_WEB + "?text=" + q);
+      window.location.href = YANDEX_WEB + "?text=" + q;
     }
 
     function openYandexMultiRoute() {
@@ -621,7 +611,7 @@
       var targetList = activeOrders.length > 0 ? activeOrders : dayOrders;
       if (targetList.length === 1) { openSingleYandex(targetList[0].address); return; }
       var points = targetList.map(function(o) { return encodeURIComponent(o.address); }).join('~');
-      launchUrl(YANDEX_WEB + "?rtext=~" + points + "&rtt=auto");
+      window.location.href = YANDEX_WEB + "?rtext=~" + points + "&rtt=auto";
     }
 
     function openOrderModal(id) {
@@ -852,3 +842,27 @@
         source: selectedIncomeSource,
         amount: amt, note: byId('incNote').value.trim()
       });
+      byId('incAmount').value = '';
+      byId('incNote').value = '';
+      saveState(); renderFamily();
+    }
+    function deleteFamilyItem(type, id) {
+      if (!confirm("O'chirilsinmi?")) return;
+      if (type === 'exp') state.expenses = state.expenses.filter(function(x) { return x.id !== id; });
+      else state.incomes = state.incomes.filter(function(x) { return x.id !== id; });
+      saveState(); renderFamily();
+    }
+
+    function sendChatMsg() {
+      var inp = byId('chatInput');
+      var txt = inp.value.trim();
+      if (!txt) return;
+      var now = new Date();
+      var timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+      state.messages.push({ id: Date.now(), sender: currentUser, text: txt, time: timeStr });
+      inp.value = '';
+      saveState(); renderChat();
+    }
+    function sendQuickMsg(txt) {
+      byId('chatInput').value = txt;
+      sendChat
